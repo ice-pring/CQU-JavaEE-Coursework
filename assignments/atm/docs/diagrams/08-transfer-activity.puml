@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+start
+:输入收款账号与金额;
+if (输入 0 取消?) then (是)
+  :返回菜单，不记流水;
+  stop
+endif
+:校验会话、金额上限和不同账号;
+:创建工作副本，查询两个账户;
+if (目标存在且可用余额足够?) then (是)
+else (否)
+  :提示原因，双方余额不变;
+  stop
+endif
+:源账户扣款，目标账户增加两个余额;
+:以共同 transactionId 写入转出和转入流水;
+:验证工作副本不变量;
+:保存到临时文件并 force;
+:原子替换正式快照;
+if (保存成功?) then (是)
+  :发布两个账户和两条流水;
+  :显示转账凭条;
+else (否)
+  :丢弃副本，双方及流水保持不变;
+endif
+stop
+
+@enduml

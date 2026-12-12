@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+hide footbox
+actor 客户 as User
+participant ATM
+participant Transfer
+participant "BankDatabase" as Bank
+participant "工作副本 BankState" as Working
+participant "仓储" as Store
+User -> ATM : execute(目标账号, 金额)
+ATM -> Transfer : execute()
+Transfer -> Bank : transfer(from, to, amount)
+activate Bank
+Bank -> Working : committed.copy()
+Bank -> Working : 获取 source 与 target
+Bank -> Bank : 校验目标与可用余额
+Bank -> Working : put(source.debit(amount))
+Bank -> Working : put(target.credit(amount, false))
+Bank -> Working : 转出 + 转入，共同 transactionId
+Bank -> Working : validate()
+Bank -> Store : save(working)
+alt 保存成功
+  Store --> Bank : 原子替换完成
+  Bank -> Bank : committed = working
+  Bank --> Transfer : transactionId
+  Transfer --> ATM : TransactionResult
+  ATM --> User : 转账成功
+else 保存失败
+  Store --> Bank : IOException
+  Bank -> Bank : 丢弃 working，保留 committed
+  Bank --> User : STORAGE_FAILURE
+end
+deactivate Bank
+
+@enduml

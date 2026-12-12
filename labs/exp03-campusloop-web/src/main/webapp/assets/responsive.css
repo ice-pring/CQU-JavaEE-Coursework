@@ -1,0 +1,363 @@
+/* 窄屏采用底部导航；桌面保留原有侧栏和信息层次。 */
+@media (max-width: 600px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .app-frame {
+    margin-left: 0;
+    min-height: calc(100dvh - 76px);
+  }
+  .navigation-rail {
+    inset: auto 0 0;
+    width: 100%;
+    height: calc(76px + env(safe-area-inset-bottom));
+    padding: 6px 8px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface-container-low);
+  }
+  .navigation-rail > .brand-mark,
+  .navigation-rail > .rail-fab,
+  .navigation-rail > .rail-bottom {
+    display: none;
+  }
+  .rail-items {
+    height: 68px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 0;
+  }
+  .rail-items > .rail-item {
+    min-width: 0;
+    flex: 1;
+    font-size: 12px;
+    gap: 3px;
+    min-height: 58px;
+    justify-content: center;
+  }
+  .rail-items > a[href$="/governance"],
+  .rail-items > a[href$="/review"],
+  .rail-items > a[href$="/audit"],
+  .rail-items > a[href$="/operations"] {
+    display: none;
+  }
+  .rail-items > a[href$="/favorites"] {
+    display: none;
+  }
+  .mobile-personal-active .rail-icon {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+  .mobile-personal-active {
+    color: var(--md-sys-color-on-surface);
+    font-weight: 650;
+  }
+  .rail-icon {
+    width: 54px;
+    max-width: 100%;
+    height: 30px;
+  }
+  .rail-icon .icon {
+    width: 22px;
+    height: 22px;
+  }
+  .top-bar {
+    height: auto;
+    min-height: 72px;
+    padding: 15px 16px;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .wordmark {
+    min-width: 0;
+    flex: 1;
+    font-size: 20px;
+  }
+  .wordmark span {
+    font-size: 12px;
+  }
+  .top-actions {
+    gap: 9px;
+  }
+  .top-actions > .notification-button {
+    display: inline-flex;
+  }
+  .top-actions .demo-pill {
+    display: none;
+  }
+  .top-search {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+  }
+  .top-search input {
+    width: auto;
+  }
+  .page-content {
+    padding: 22px 16px 28px;
+  }
+  .site-footer {
+    padding: 20px 16px;
+    font-size: 12px;
+  }
+  .hero {
+    padding: 23px 20px;
+    border-radius: 22px;
+  }
+  .hero h1 {
+    font-size: 25px;
+    max-width: 270px;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .category-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding: 0 16px 9px;
+    scrollbar-width: none;
+  }
+  .category-row > * {
+    flex: none;
+  }
+  .category-row > .filter-trigger {
+    margin-left: 0;
+  }
+  .product-grid {
+    gap: 14px 12px;
+  }
+  .product-card {
+    min-width: 0;
+  }
+  .product-body {
+    padding: 13px 12px;
+  }
+  .product-card h3 {
+    font-size: 16px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-height: 50px;
+  }
+  .product-price {
+    font-size: 22px;
+  }
+  .product-footer {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .section-heading {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .section-heading h2 {
+    font-size: 19px;
+  }
+  .market-toolbar {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .market-toolbar h2 {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .market-toolbar .count-label {
+    margin-left: 0;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .sort-control > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sort-control select {
+    padding-left: 0;
+  }
+  .page-heading {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .page-heading h1 {
+    font-size: 25px;
+  }
+  .page-heading > .button {
+    min-height: 42px;
+  }
+  .breadcrumb {
+    font-size: 13px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .detail-summary h1 {
+    font-size: 25px;
+  }
+  .seller-profile {
+    padding: 17px 13px;
+    gap: 10px;
+  }
+  .seller-profile > .tag {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .seller-profile .avatar-lg {
+    width: 42px;
+    height: 42px;
+  }
+  .detail-actions {
+    gap: 9px;
+  }
+  .listing-action-group > .button {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+  .detail-actions .listing-save {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .tabs {
+    gap: 20px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
+  }
+  .tab {
+    flex: none;
+  }
+  .panel {
+    padding: 22px 18px;
+    min-width: 0;
+  }
+  .panel-heading {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .panel h2 {
+    font-size: 19px;
+  }
+  .workspace-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .todo-item {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .todo-item > span:nth-child(2) {
+    min-width: 140px;
+    flex: 1;
+  }
+  .task-state {
+    font-size: 12px;
+  }
+  .message-card {
+    flex-wrap: wrap;
+    padding: 20px 16px;
+  }
+  .message-body {
+    min-width: 0;
+    flex-basis: calc(100% - 58px);
+  }
+  .message-card > time {
+    margin-left: 52px;
+  }
+  .message-toolbar {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .notice {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .notice > div {
+    flex: 1;
+    min-width: 180px;
+  }
+  .notice > .button {
+    margin-left: 30px;
+  }
+  .order-list-card {
+    padding: 19px 16px;
+  }
+  .order-list-card .order-product {
+    gap: 13px;
+  }
+  .order-product-info {
+    min-width: 0;
+  }
+  .order-list-card .order-product h2 {
+    font-size: 16px;
+  }
+  .order-list-card .order-price {
+    margin-left: 0;
+  }
+  .order-list-footer {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .order-product-snapshot {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .order-facts {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+  .order-progress {
+    padding: 23px 12px;
+  }
+  .step {
+    min-width: 0;
+    font-size: 12px;
+  }
+  .order-help {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .form-panel {
+    padding: 23px 18px;
+  }
+  .auth-layout {
+    margin-top: 0;
+  }
+  .dialog {
+    padding: 25px 20px;
+    max-width: calc(100vw - 28px);
+  }
+  .dialog-actions {
+    flex-wrap: wrap;
+  }
+  .dialog-actions .button {
+    flex: 1;
+    min-width: 100px;
+  }
+  .snackbar {
+    left: 16px;
+    right: 16px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    transform: none;
+    max-width: none;
+    width: auto;
+  }
+  .filter-dialog {
+    max-height: calc(100dvh - 60px);
+    overflow-y: auto;
+  }
+  .management-nav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .management-nav > a {
+    flex: none;
+  }
+  .conversation-page .top-search {
+    display: none;
+  }
+}

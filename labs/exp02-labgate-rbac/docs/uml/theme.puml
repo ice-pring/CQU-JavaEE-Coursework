@@ -1,0 +1,20 @@
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam ArrowColor #52687A
+skinparam ArrowThickness 1.2
+skinparam roundcorner 12
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam classBorderColor #6F8DA4
+skinparam classBackgroundColor #EFF6FB
+skinparam packageBorderColor #BCCBD5
+skinparam packageBackgroundColor #FAFCFE
+skinparam noteBackgroundColor #FFF4DA
+skinparam noteBorderColor #D4B66E
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 18
+skinparam BoxPadding 10
+skinparam dpi 150

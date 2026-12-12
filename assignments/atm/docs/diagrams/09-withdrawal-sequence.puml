@@ -1,0 +1,57 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+hide footbox
+actor 客户 as User
+participant "界面" as UI
+participant ATM
+participant "工厂" as Factory
+participant "Withdrawal" as Command
+participant "BankDatabase" as Bank
+participant "出钞器" as Cash
+participant "仓储" as Store
+User -> UI : 选择 100 元
+UI -> ATM : execute(request)
+ATM -> ATM : requireAuthenticated()
+ATM -> Factory : create(当前账号, request)
+Factory --> ATM : Transaction 引用
+ATM -> Command : execute()
+Command -> Bank : withdraw(账号, amount, dispenser)
+activate Bank
+Bank -> Bank : copy() / 策略校验余额与额度
+Bank -> Cash : isSufficientCashAvailable()
+alt 校验成功
+  Bank -> Bank : 工作副本 Account.withdraw()
+  Bank -> Cash : dispenseCash(working, amount)
+  Cash --> Bank : 工作副本钞票减少
+  Bank -> Bank : append() / validate()
+  Bank -> Store : save(working)
+  alt 保存成功
+    Store --> Bank : 完成原子替换
+    Bank -> Bank : committed = working
+    Bank --> Command : transactionId
+    Command --> ATM : TransactionResult
+    ATM --> UI : 返回凭条与余额
+    UI --> User : 请取走现金
+  else 保存失败
+    Store --> Bank : IOException
+    Bank --> UI : STORAGE_FAILURE
+  end
+else 校验失败
+  Bank --> UI : BusinessException
+end
+deactivate Bank
+
+@enduml

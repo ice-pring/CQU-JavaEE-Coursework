@@ -1,0 +1,19 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:if test="${active eq 'admin' or active eq 'review' or active eq 'governance' or active eq 'audit' or active eq 'transactions' or active eq 'operations' or (active eq 'exports' and (canGovern or canAudit or canSystem))}">
+  <nav class="management-nav" aria-label="管理工作台导航"><span><u:icon name="shield"/>管理工作台</span>
+    <c:if test="${canGovern}"><a class="${active eq 'admin' ? 'active' : ''}" href="${base}/admin">管理总览</a>
+    </c:if>
+    <c:if test="${canReview}"><a class="${active eq 'review' ? 'active' : ''}" href="${base}/review">商品审核</a>
+    </c:if>
+    <c:if test="${canGovern}"><a class="${active eq 'governance' ? 'active' : ''}" href="${base}/governance">角色与授权</a>
+    </c:if>
+    <c:if test="${canAudit}"><a class="${active eq 'audit' ? 'active' : ''}" href="${base}/audit">审计记录</a>
+    </c:if>
+    <c:if test="${capabilities['order:read'] and (canAudit or canGovern)}"><a class="${active eq 'transactions' ? 'active' : ''}" href="${base}/transactions">交易查阅</a>
+    </c:if>
+    <c:if test="${canSystem}"><a class="${active eq 'operations' ? 'active' : ''}" href="${base}/operations">运行中心</a>
+    </c:if>
+    <c:if test="${capabilities['report:manage']}"><a class="${active eq 'exports' ? 'active' : ''}" href="${base}/exports">导出任务</a>
+    </c:if>
+  </nav>
+</c:if>

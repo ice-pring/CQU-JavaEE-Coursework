@@ -1,0 +1,36 @@
+@startuml
+!include theme.puml
+title 单次受保护操作的执行流程
+skinparam activity {
+ BackgroundColor #EDF5FA
+ BorderColor #6A8AA0
+ DiamondBackgroundColor #FFF0D4
+ DiamondBorderColor #C5A15A
+}
+start
+:取得策略版本行锁;
+:加载当前策略与请求会话;
+:校验账号、激活角色、权限编码;
+if (基础权限满足？) then (是)
+  :解析实际目标;
+  :校验目标类型、数据范围和职责分离;
+  if (授权允许？) then (是)
+    :执行业务状态与库存约束校验;
+    if (业务处理成功？) then (是)
+      :业务修改与成功审计共同提交;
+      :提交后通知与运行日志;
+    else (否)
+      :回滚业务;
+      :独立记录失败审计;
+    endif
+  else (否)
+    :回滚原事务;
+    :独立记录拒绝及实际判定依据;
+  endif
+else (否)
+  :回滚原事务;
+  :独立记录拒绝及实际判定依据;
+endif
+:向前台返回结果或明确原因;
+stop
+@enduml

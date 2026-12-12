@@ -1,0 +1,40 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+top to bottom direction
+component "ConsoleUI\nScreen / Keypad" as CLI
+component "AtmPanel\nSwingWorker / EDT" as GUI
+component "ATM\n认证与会话控制" as Controller
+component "TransactionFactory\n交易命令继承体系" as Commands
+component "BankDatabase\n校验与聚合提交" as Bank
+interface StateStore
+component FileStateStore
+component InMemoryStateStore
+component "CashDispenser / DepositSlot\n模拟设备" as Hardware
+component "WithdrawalPolicy / PinHasher\n策略接口" as Policy
+database "atm.snapshot\n账户 + 钞箱 + 流水 + 待审核" as Data
+CLI --> Controller
+GUI --> Controller
+Controller --> Commands
+Commands --> Bank
+Commands --> Hardware
+Bank --> Hardware
+Bank --> Policy
+Bank --> StateStore
+StateStore <|.. FileStateStore
+StateStore <|.. InMemoryStateStore
+FileStateStore --> Data
+
+@enduml

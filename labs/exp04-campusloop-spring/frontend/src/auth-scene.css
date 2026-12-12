@@ -1,0 +1,206 @@
+:root {
+  --auth-trace: #02529f;
+  --auth-trace-two: #687ec1;
+  --auth-orbit-stroke: #397ec34d;
+  --auth-glass: #fcfdffed;
+  --auth-paper: #f4f8ff;
+  --auth-ink-a: #a2c9fb;
+  --auth-ink-b: #9faee7;
+  --auth-ink-c: #aadfe8;
+  --auth-ink-d: #c7baed;
+}
+:root[data-theme="dark"] {
+  --auth-trace: #a4c8ff;
+  --auth-trace-two: #8fa7e2;
+  --auth-orbit-stroke: #94bbff52;
+  --auth-glass: #151e30e8;
+  --auth-paper: #111829;
+  --auth-ink-a: #193a67;
+  --auth-ink-b: #343773;
+  --auth-ink-c: #19495a;
+  --auth-ink-d: #3a2a5a;
+}
+:root[data-palette="green"] {
+  --auth-paper: #f3fae9;
+  --auth-ink-a: #9ce7b8;
+  --auth-ink-b: #8bc8a0;
+  --auth-ink-c: #a5e0e3;
+  --auth-ink-d: #c4e397;
+}
+:root[data-palette="green"][data-theme="dark"] {
+  --auth-paper: #131f19;
+  --auth-ink-a: #285e45;
+  --auth-ink-b: #264535;
+  --auth-ink-c: #21545b;
+  --auth-ink-d: #465426;
+}
+:root[data-palette="red"] {
+  --auth-paper: #fff6f2;
+  --auth-ink-a: #edabc0;
+  --auth-ink-b: #dba3b7;
+  --auth-ink-c: #f9c4ad;
+  --auth-ink-d: #d1afd9;
+}
+:root[data-palette="red"][data-theme="dark"] {
+  --auth-paper: #261922;
+  --auth-ink-a: #6d304c;
+  --auth-ink-b: #542c49;
+  --auth-ink-c: #683e3b;
+  --auth-ink-d: #4e3462;
+}
+:root[data-palette="pixel"] {
+  --auth-paper: #f7edf7;
+  --auth-ink-a: #b8a3e9;
+  --auth-ink-b: #a697d3;
+  --auth-ink-c: #c0c9f6;
+  --auth-ink-d: #ebc28e;
+}
+:root[data-palette="pixel"][data-theme="dark"] {
+  --auth-paper: #1a162b;
+  --auth-ink-a: #583d86;
+  --auth-ink-b: #423268;
+  --auth-ink-c: #354c76;
+  --auth-ink-d: #69503f;
+}
+
+.auth-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* 渲染器不可用时，仍保留当前主题的四角色域和较浅的中间区域。 */
+  background:
+    radial-gradient(ellipse at 10% 26%, var(--auth-ink-a) 0, transparent 54%),
+    radial-gradient(ellipse at 15% 88%, var(--auth-ink-b) 0, transparent 53%),
+    radial-gradient(ellipse at 68% 15%, var(--auth-ink-c) 0, transparent 60%),
+    radial-gradient(ellipse at 91% 78%, var(--auth-ink-d) 0, transparent 53%),
+    var(--auth-paper);
+}
+.auth-atmosphere canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+.auth-atmosphere canvas.is-live {
+  opacity: 1;
+}
+.auth-orbit {
+  width: 360px;
+  max-width: 100%;
+  margin: 18px auto 0;
+}
+.auth-orbit-stage {
+  transform: translate3d(
+      var(--auth-parallax-x, 0px),
+      var(--auth-parallax-y, 0px),
+      0
+    )
+    scale(var(--auth-orbit-zoom, 1.08));
+}
+.auth-orbit-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.auth-orbit-line,
+.auth-orbit-trail {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.auth-orbit-line {
+  stroke: var(--auth-orbit-stroke);
+  stroke-width: 1.1;
+}
+.auth-orbit-line-two {
+  opacity: 0.8;
+}
+.auth-orbit-trail {
+  stroke: var(--auth-trace);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 55 945;
+  stroke-dashoffset: 55;
+  opacity: 0.75;
+}
+.auth-orbit-trail-one {
+  animation: auth-trace 14s linear infinite;
+}
+.auth-orbit-trail-two {
+  stroke: var(--auth-trace-two);
+  stroke-width: 1.5;
+  animation: auth-trace 19s linear infinite;
+}
+.auth-orbit-point {
+  fill: var(--auth-trace);
+}
+.auth-orbit-point-two {
+  fill: var(--auth-trace-two);
+}
+.auth-orbit-point-halo {
+  fill: var(--auth-trace);
+  opacity: 0.5;
+}
+.auth-box-float {
+  animation: auth-float 5.8s ease-in-out infinite;
+}
+.auth-orbit-icon {
+  color: var(--md-sys-color-primary);
+  animation: auth-icon-float 6.5s ease-in-out infinite;
+}
+.auth-orbit-icon rect {
+  fill: var(--md-sys-color-surface-container-lowest);
+}
+.auth-orbit-icon use {
+  fill: currentColor;
+}
+.auth-orbit-book {
+  color: var(--app-color-on-warning-container);
+  animation-delay: -2.3s;
+}
+.auth-orbit-book rect {
+  fill: var(--app-color-warning-container);
+}
+.auth-orbit-camera {
+  color: var(--app-color-on-lavender-container);
+  animation-delay: -4.1s;
+}
+.auth-orbit-camera rect {
+  fill: var(--app-color-lavender-container);
+}
+.auth-motion-paused .auth-orbit,
+.auth-motion-paused .auth-orbit * {
+  animation-play-state: paused !important;
+}
+@keyframes auth-trace {
+  to {
+    stroke-dashoffset: -945;
+  }
+}
+@keyframes auth-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes auth-icon-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-orbit * { animation: none; }
+  .auth-atmosphere canvas { transition: none; }
+}

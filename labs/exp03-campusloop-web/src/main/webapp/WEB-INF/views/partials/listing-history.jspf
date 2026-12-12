@@ -1,0 +1,23 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="panel listing-history">
+  <div class="panel-heading">
+    <h2>发布与审核记录</h2><u:icon name="history"/>
+  </div>
+  <c:choose>
+    <c:when test="${not empty history}">
+      <ol class="timeline">
+        <c:forEach items="${history}" var="event">
+          <li><span class="timeline-dot"></span>
+            <div class="timeline-header"><strong>${event.label}<span class="history-version">第${event.version}版</span></strong><time>${event.time}</time>
+            </div>
+            <p><c:out value="${event.reason}"/><br><c:out value="${event.actor}"/>
+            </p>
+          </li>
+        </c:forEach>
+      </ol>
+    </c:when>
+    <c:otherwise>
+      <p class="muted">这件商品尚无发布与审核处理记录。</p>
+    </c:otherwise>
+  </c:choose>
+</section>

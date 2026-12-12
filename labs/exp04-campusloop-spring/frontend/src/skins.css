@@ -1,0 +1,231 @@
+@font-face {
+  font-family: Silkscreen;
+  src: url('/assets/fonts/Silkscreen-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+
+:root {
+  --online-dot: #18a845;
+  --brand-mark-fill: #dbe9ff;
+  --brand-mark-ink: #02529f;
+}
+:root[data-theme='dark'] { --online-dot: #42df75; }
+.brand-mark { flex: none; }
+.brand-tile { fill: var(--brand-mark-fill); }
+.brand-line { stroke: var(--brand-mark-ink); }
+.brand-pixel, .pixel-orbit-stars, .icon .pixel-icon { display: none; }
+
+.top-actions .appearance-trigger { border: 0; background: transparent; }
+.top-actions .appearance-trigger:hover, .top-actions details[open] > .appearance-trigger { background: var(--wash); }
+.top-actions :is(summary, .theme-list button) { -webkit-tap-highlight-color: transparent; }
+.account-menu > .account-panel { width: clamp(153px, 47vw, 197px); min-width: 0; }
+.account-panel > a, .account-panel > button {
+  white-space: nowrap;
+  font-size: .88rem;
+}
+.palette-check { width: 16px; height: 16px; }
+.palette-panel button { font-size: .88rem; padding-inline: 8px; }
+.palette-check { margin-left: auto; color: var(--accent); }
+.palette-swatch {
+  width: 15px; height: 15px; flex: none; border-radius: 50%;
+  background: #02529f; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 13%);
+}
+.palette-swatch[data-swatch='green'] { background: #247458; }
+.palette-swatch[data-swatch='red'] { background: #b33e5a; }
+.palette-swatch[data-swatch='pixel'] { background: linear-gradient(90deg, #6250a0 50%, #f3bb60 50%); border-radius: 1px; }
+
+/* 配色沿用现有语义色，错误、警告和交易状态仍使用各自的颜色。 */
+:root[data-palette='green'] {
+  --md-sys-color-primary: #17674d;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #caedde;
+  --md-sys-color-on-primary-container: #104a37;
+  --md-sys-color-surface: #f4faf7;
+  --md-sys-color-on-surface: #172620;
+  --md-sys-color-on-surface-variant: #3c5147;
+  --md-sys-color-outline-variant: #c0d4c9;
+  --md-sys-color-surface-container-lowest: #fcfffd;
+  --md-sys-color-surface-container-low: #eaf4ee;
+  --brand-mark-fill: #d3efe0;
+  --brand-mark-ink: #17674d;
+  --auth-trace: #17674d;
+  --auth-trace-two: #55855e;
+  --auth-orbit-stroke: #43856d4d;
+}
+:root[data-palette='green'][data-theme='dark'] {
+  --md-sys-color-primary: #90d8b9;
+  --md-sys-color-on-primary: #102e23;
+  --md-sys-color-primary-container: #244c3d;
+  --md-sys-color-on-primary-container: #c0eed8;
+  --md-sys-color-surface: #101c17;
+  --md-sys-color-on-surface: #e0efe7;
+  --md-sys-color-on-surface-variant: #adbfb5;
+  --md-sys-color-outline-variant: #3c574c;
+  --md-sys-color-surface-container-lowest: #0e1713;
+  --md-sys-color-surface-container-low: #192a22;
+  --auth-trace: #9cdec0;
+  --auth-trace-two: #a2bc95;
+  --auth-orbit-stroke: #92c6ac55;
+}
+:root[data-palette='red'] {
+  --md-sys-color-primary: #a03250;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #f8dce4;
+  --md-sys-color-on-primary-container: #72233d;
+  --md-sys-color-surface: #fdf7f9;
+  --md-sys-color-on-surface: #2c1921;
+  --md-sys-color-on-surface-variant: #624954;
+  --md-sys-color-outline-variant: #e2c8d1;
+  --md-sys-color-surface-container-lowest: #fffdfd;
+  --md-sys-color-surface-container-low: #f8edf1;
+  --brand-mark-fill: #f9dce5;
+  --brand-mark-ink: #a03250;
+  --auth-trace: #a03250;
+  --auth-trace-two: #b26c67;
+  --auth-orbit-stroke: #b756714d;
+}
+:root[data-palette='red'][data-theme='dark'] {
+  --md-sys-color-primary: #ffb2c9;
+  --md-sys-color-on-primary: #481425;
+  --md-sys-color-primary-container: #602b40;
+  --md-sys-color-on-primary-container: #ffdae5;
+  --md-sys-color-surface: #21151c;
+  --md-sys-color-on-surface: #f6e7ed;
+  --md-sys-color-on-surface-variant: #d2b5c1;
+  --md-sys-color-outline-variant: #604451;
+  --md-sys-color-surface-container-lowest: #1c1218;
+  --md-sys-color-surface-container-low: #2e2028;
+  --auth-trace: #ffafc8;
+  --auth-trace-two: #f3aa9c;
+  --auth-orbit-stroke: #ea8aa858;
+}
+:root[data-palette]:not([data-palette='blue']) {
+  --auth-glass: color-mix(in srgb, var(--paper), transparent 7%);
+}
+:root[data-palette='pixel'] {
+  --md-sys-color-primary: #514279;
+  --md-sys-color-on-primary: #fff9e9;
+  --md-sys-color-primary-container: #e8e0fa;
+  --md-sys-color-on-primary-container: #3a2b5a;
+  --md-sys-color-surface: #f4f0e9;
+  --md-sys-color-on-surface: #241d39;
+  --md-sys-color-on-surface-variant: #564b68;
+  --md-sys-color-outline-variant: #b2a3bf;
+  --md-sys-color-surface-container-lowest: #fffcf6;
+  --md-sys-color-surface-container-low: #f0eaf6;
+  --md-sys-color-surface-container: #ede5f4;
+  --md-sys-color-surface-container-high: #e4dbef;
+  --pixel-edge: #514365;
+  --pixel-depth: #b0a1c9;
+  --pixel-hero: #e9e2f6;
+  --pixel-grid: #7f6b9c24;
+  --pixel-spark: #9a5d23;
+  --pixel-sprite-tile: #cfc1f5;
+  --pixel-sprite-ink: #37264b;
+  --auth-trace: #5c458e;
+  --auth-trace-two: #a56746;
+  --auth-orbit-stroke: #7965977a;
+  --radius: 0px;
+}
+:root[data-palette='pixel'][data-theme='dark'] {
+  --md-sys-color-primary: #c8b8ff;
+  --md-sys-color-on-primary: #24193a;
+  --md-sys-color-primary-container: #42335f;
+  --md-sys-color-on-primary-container: #f1e8ff;
+  --md-sys-color-surface: #171425;
+  --md-sys-color-on-surface: #f1e9fd;
+  --md-sys-color-on-surface-variant: #c4b7d9;
+  --md-sys-color-outline-variant: #675779;
+  --md-sys-color-surface-container-lowest: #211b33;
+  --md-sys-color-surface-container-low: #2e2443;
+  --md-sys-color-surface-container: #322747;
+  --md-sys-color-surface-container-high: #3d3156;
+  --pixel-edge: #a297c4;
+  --pixel-depth: #4e3c6e;
+  --pixel-hero: #2a2042;
+  --pixel-grid: #ad96dc24;
+  --pixel-spark: #ffc574;
+  --pixel-sprite-tile: #755aaa;
+  --pixel-sprite-ink: #23192f;
+  --auth-trace: #d0bcff;
+  --auth-trace-two: #ffbd78;
+  --auth-orbit-stroke: #b8a0e781;
+}
+
+:root[data-palette='pixel'] .brand-standard,
+:root[data-palette='pixel'] .icon.has-pixel .base-icon { display: none; }
+:root[data-palette='pixel'] :is(.brand-pixel, .pixel-orbit-stars, .icon .pixel-icon) { display: inline; }
+:root[data-palette='pixel'] .sprite-tile { fill: var(--pixel-sprite-tile); }
+:root[data-palette='pixel'] .sprite-ink { fill: var(--pixel-sprite-ink); }
+:root[data-palette='pixel'] .pixel-orbit-stars { fill: var(--pixel-spark); }
+:root[data-palette='pixel'] .auth-atmosphere::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--pixel-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pixel-grid) 1px, transparent 1px);
+  background-size: clamp(76px, 8vw, 112px) clamp(76px, 8vw, 112px);
+  mask-image: radial-gradient(ellipse at 42% 42%, #000 20%, #0007 62%, transparent 92%);
+}
+:root[data-palette='pixel'] :is(.brand strong, .price, .market-presence strong, .search-shortcut) {
+  font-family: Silkscreen, 'Cascadia Mono', 'Microsoft YaHei', monospace;
+  font-weight: 400; letter-spacing: 0;
+}
+:root[data-palette='pixel'] .brand strong { font-size: .96rem; line-height: 1.6; }
+:root[data-palette='pixel'] :is(h1, h2) { letter-spacing: .02em; }
+:root[data-palette='pixel'] .market-hero {
+  border: 2px solid var(--pixel-edge); box-shadow: 4px 4px 0 var(--pixel-depth);
+  background:
+    linear-gradient(90deg, var(--pixel-hero) 32%, transparent 87%),
+    repeating-linear-gradient(0deg, transparent 0 15px, var(--pixel-grid) 15px 16px),
+    repeating-linear-gradient(90deg, transparent 0 15px, var(--pixel-grid) 15px 16px),
+    var(--pixel-hero);
+}
+:root[data-palette='pixel'] .auth-orbit-icon rect { rx: 3px; }
+:root[data-palette='pixel'] .auth-orbit-line { stroke-dasharray: 2 5; }
+:root[data-palette='pixel'] .auth-orbit-point-halo { display: none; }
+:root[data-palette='pixel'] .auth-box-float { animation-timing-function: steps(3, end); }
+
+/* 方角与硬阴影用于容器和控件，保留圆形未读角标和在线圆点。 */
+:root[data-palette='pixel'] :is(
+  .button, .icon-button, .avatar, .rail a, .rail-icon, .theme-list, .theme-list button, .theme-list a,
+  .search, .search button, .search-shortcut, .search-suggestions, .search-suggestions li, .chips button, .section-tabs button,
+  .product-card, .form-card, .login-card, .login-tabs, .login-tabs button, .demo-accounts button,
+  .gallery, .thumbnails button, .account-tile, .account-tasks a, .catalog-tools .filters, select,
+  input:not([type='checkbox'], [type='radio']), textarea, .contact-row, .conversation-entry,
+  .message-context-menu, .message-context-menu button, .notice-card, .thread-snapshot,
+  .preference-controls, .picker, .feedback-toast, .status-chip
+) { border-radius: 0; }
+:root[data-palette='pixel'] :is(.login-card, .form-card, .gallery, .message-layout, .picker, .account-tile, .product-card) {
+  border: 2px solid var(--pixel-edge); box-shadow: 3px 3px 0 var(--pixel-depth);
+}
+:root[data-palette='pixel'] :is(.theme-list, .search-suggestions, .feedback-toast) {
+  border: 2px solid var(--pixel-edge); box-shadow: 3px 3px 0 var(--pixel-depth);
+}
+:root[data-palette='pixel'] .topbar:not(.topbar-auth) { border-bottom: 2px solid var(--pixel-edge); }
+:root[data-palette='pixel'] .rail a.router-link-active .rail-icon { box-shadow: 2px 2px 0 var(--pixel-depth); }
+:root[data-palette='pixel'] .product-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pixel-depth); }
+:root[data-palette='pixel'] .button:not(:disabled) {
+  border-color: var(--pixel-edge); box-shadow: 2px 2px 0 var(--pixel-depth);
+}
+:root[data-palette='pixel'] .button:not(:disabled):active { transform: translate(2px, 2px); box-shadow: none; }
+:root[data-palette='pixel'] .top-search .search { border-color: var(--pixel-edge); }
+:root[data-palette='pixel'] .top-search .search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-palette='pixel'] :is(input, textarea)::placeholder { color: var(--muted); opacity: .9; }
+:root[data-palette='pixel'] .favorite, :root[data-palette='pixel'] .card-menu .icon-button { box-shadow: 2px 2px 0 rgb(32 22 51 / 40%); }
+
+@media (max-width: 480px) {
+  :root[data-palette='pixel'] .market-hero h1 span { display: inline-block; }
+}
+@media (max-width: 660px) {
+  .top-actions { gap: 4px; }
+}
+@media (max-height: 540px) {
+  .account-panel > :is(a, button), .palette-panel button {
+    min-height: 34px;
+    padding-block: 5px;
+  }
+}

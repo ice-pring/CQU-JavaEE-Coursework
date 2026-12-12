@@ -1,0 +1,99 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 12
+skinparam roundcorner 8
+skinparam packageStyle rectangle
+skinparam nodesep 22
+skinparam ranksep 48
+skinparam dpi 150
+
+skinparam component {
+  BackgroundColor #FAFAFA
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+skinparam database {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  FontColor #0F172A
+}
+
+title CQU Pulse（重大脉动）系统分层架构与九类设计模式装配图
+
+package "Vue 3 + Vite 8 前台与控制面（端口 5315）" #F8FAFC {
+  [主页门户 /\n报刊 / 卡片 / 情报 三态骨架\n即时联想 · ⌘K 命令面板 · 筛选导出] as FE_Home
+  [独立沉浸阅读器 /articles/:id\nAa 排版 · 目录高亮 · 画廊灯箱\n语音朗读 · 划词摘录 · 原始对比] as FE_Reader
+  [校园数据洞察 /insights\nSVG 趋势 · 交互月历 · 热词云\n跨站去重展板 · 架构自省] as FE_Insights
+  [个人阅读空间 /me\n阅读画像 · 订阅雷达 · 云端收藏\n笔记就地编辑与导出 · 历史清空] as FE_Me
+  [爬虫控制台 /admin\nSSE 实时流 · 策略热调 · 合规巡检\n索引重建 · 熔断器复位 · 安全诊断] as FE_Admin
+}
+
+package "Spring Boot 3.5 + Spring Security 6（端口 9085）" #FFFDF7 {
+  package "API 接入层（三层 RBAC · CSRF · CSP · 统一异常）" #FEF3C7 {
+    [NewsController\n公开阅读 / 联想 / RSS 2.0 / 导出] as C_News
+    [ReaderController\n个人空间 ROLE_READER] as C_Reader
+    [AdminCrawlController\n调度控制 / 合规巡检 ROLE_ADMIN] as C_Admin
+    [SystemController\n架构自省 /api/system/architecture] as C_Sys
+  }
+
+  package "核心服务与导出引擎" #ECFDF5 {
+    [CrawlOrchestratorService & AuthRateLimiter\n并发防重锁 409 · 批量巡检 · 防爆破限流 429] as S_Orch
+    [NewsSearchService & LuceneSearchIndex\nApache Lucene 9.12 BM25 倒排 · 联想与推荐] as S_Search
+    [ArticleExporterRegistry (Strategy+OCP)\nCSV(防公式注入) / JSON / ICS / RSS 2.0] as S_Export
+  }
+
+  package "爬虫核心框架（6 类设计模式协同）" #EFF6FF {
+    [AbstractCrawlPipeline (Template Method)\nLiveSiteCrawlPipeline / OfflineFixturePipeline] as P_Pipe
+    [CrawlJobState (State 状态机)\nQUEUED -> RUNNING -> 终态] as P_State
+    [HttpFetcher 装饰器链 (Decorator)\nCircuitBreaker -> Retry -> 304 -> RateLimit -> JdkHttp] as P_Fetch
+    [SsrfUrlGuard & RobotsPolicyGuard\n白名单 *.cqu.edu.cn · 逐跳防重定向 · RFC 9309] as P_Guard
+    [SiteParserRegistry (Factory + Strategy)\nCQUMainSiteParser / CQUNewsPortalParser] as P_Parse
+    [CleaningPipeline (Chain of Responsibility)\nXSS -> URL -> ImgCache -> Meta -> SimHash] as P_Clean
+    [CrawlEventBus (Observer 4 路观察者)\nAuditLog / SseFeed / SubAlert / LuceneSync] as P_Bus
+  }
+
+  package "数据持久层（原生 JDBC 参数化查询）" #F1F5F9 {
+    [Repositories\nSource / Job / Article / Media / Reader / Admin] as Repo
+  }
+}
+
+database "嵌入式 H2 文件库 (13 张表)\n.runtime/data/cqupulse" as H2
+folder "本地防盗链图片库\nSHA-256 寻址 (/api/media/{hash})" as Media
+cloud "重庆大学公开站点 (*.cqu.edu.cn)\nwww.cqu.edu.cn · news.cqu.edu.cn\nlib.cqu.edu.cn (robots 跳过演示)" as CQU
+
+FE_Home --> C_News : REST JSON
+FE_Reader --> C_News : 详情 / 相关 / ICS
+FE_Reader --> C_Reader : 笔记 / 历史
+FE_Insights --> C_News : 洞察 / 导出
+FE_Insights --> C_Sys : 架构自省
+FE_Me --> C_Reader : 订阅 / 提醒
+FE_Admin --> C_Admin : REST + SSE 实时流
+
+C_News --> S_Search
+C_News --> S_Export
+C_Admin --> S_Orch
+C_Sys --> P_Parse
+C_Sys --> P_Clean
+C_Sys --> S_Export
+C_Reader --> Repo
+
+S_Orch --> P_Pipe
+P_Pipe --> P_State
+P_Pipe --> P_Guard
+P_Pipe --> P_Fetch
+P_Pipe --> P_Parse
+P_Pipe --> P_Clean
+P_Pipe --> P_Bus
+P_Fetch --> CQU : 礼貌限流 >=1200ms\nIf-None-Match / ETag
+
+P_Clean --> Media : 缓存外链图片
+P_Pipe --> Repo
+S_Search --> Repo
+P_Bus --> Repo : 审计日志与订阅提醒
+Repo --> H2
+
+@enduml

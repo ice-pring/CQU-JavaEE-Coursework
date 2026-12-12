@@ -1,0 +1,57 @@
+@startuml
+!include theme.puml
+title 授权模型的核心类关系
+top to bottom direction
+class User #E7F3EE {
+  id : String
+  enabled : boolean
+}
+class Role #EAF2FB {
+  id : String
+  enabled : boolean
+}
+class Permission #FFF2DA {
+  code : String
+  kind : String
+  targetKind : String
+}
+class Grant #F3ECFA {
+  roleId : String
+  permission : String
+  scope : Scope
+  assetId : String
+}
+class Session #E8F5F7 {
+  userId : String
+  activeRoles : Set<String>
+  allRoles : boolean
+}
+class PolicyState #EEF3F7 {
+  version : long
+  assignments : Map<String, Set<String>>
+  children : Map<String, Set<String>>
+  managedLabs : Map<String, Set<String>>
+  effectiveRoles(Session) : Set<String>
+  matching(Session, String) : List<Grant>
+}
+class AuthorizationEngine #E8F4EE {
+  decide(PolicyState, Session, String, Target) : Decision
+}
+class Target #FFF5E4
+class Decision #EAF2FB
+Session ..> User : userId 引用
+Grant ..> Role : roleId 引用
+Grant ..> Permission : permission 编码引用
+PolicyState --> "0..*" User : users
+PolicyState --> "0..*" Role : roles
+PolicyState --> "0..*" Grant : grants
+PolicyState --> "0..*" Permission : permissions
+AuthorizationEngine ..> PolicyState
+AuthorizationEngine ..> Session
+AuthorizationEngine ..> Target
+AuthorizationEngine ..> Decision
+note bottom of PolicyState
+用户分配、角色继承与实验室管理关系均为数据。
+角色继承为 DAG；数据范围逐权限求并集。
+end note
+@enduml

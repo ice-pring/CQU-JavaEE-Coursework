@@ -1,0 +1,101 @@
+/* 主题菜单使用与页面一致的M3容器层次，照片保持原始色彩。 */
+.theme-control {
+  position: relative;
+  flex: none;
+}
+.theme-control > button[hidden],
+.theme-menu[hidden] {
+  display: none;
+}
+.theme-control > button[aria-expanded="true"] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 216px;
+  padding: 7px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 18px;
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--shadow);
+}
+.theme-menu > button {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  font-size: 15px;
+  text-align: left;
+  color: var(--md-sys-color-on-surface);
+}
+.theme-menu > button:hover,
+.theme-menu > button:focus-visible {
+  background: var(--md-sys-color-surface-container-highest);
+}
+.theme-menu > button[aria-checked="true"] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.theme-menu .icon {
+  width: 22px;
+  height: 22px;
+}
+.theme-menu .icon:last-child {
+  margin-left: auto;
+  visibility: hidden;
+  width: 19px;
+  height: 19px;
+}
+.theme-menu [aria-checked="true"] .icon:last-child {
+  visibility: visible;
+}
+.profile-panel {
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+}
+:root[data-theme="dark"] {
+  --shadow: 0 8px 28px #00000038;
+}
+::selection {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+@media (max-width: 600px) {
+  .top-actions {
+    gap: 7px;
+    position: relative;
+  }
+  .theme-control {
+    position: static;
+  }
+  .theme-menu {
+    right: 0;
+  }
+  .profile-panel {
+    max-height: calc(100dvh - 180px);
+  }
+}
+
+/* 为原生弹出的选项提供实色容器，避免透明背景回落到系统浅色菜单。 */
+:root[data-theme="light"] select {
+  color-scheme: light;
+}
+:root[data-theme="dark"] select {
+  color-scheme: dark;
+}
+select option,
+select optgroup {
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface-container-high);
+}
+select option:checked {
+  color: var(--md-sys-color-on-secondary-container);
+  background-color: var(--md-sys-color-secondary-container);
+}

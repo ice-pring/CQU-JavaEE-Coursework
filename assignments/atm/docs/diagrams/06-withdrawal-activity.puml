@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+start
+:会话校验后选择课堂菜单金额;
+if (选择取消?) then (是)
+  :返回菜单，不记流水;
+  stop
+endif
+:验证金额是菜单中的金额;
+if (可用余额不足?) then (是)
+  :提示余额不足，返回金额菜单;
+  stop
+else (否)
+endif
+:验证当日累计不超过 5000 元;
+ note right: 超额抛出 DAILY_LIMIT 并终止
+if (钞箱现金不足?) then (是)
+  :提示现金不足，返回金额菜单;
+  stop
+else (否)
+endif
+:工作副本扣款、模拟出钞、添加流水;
+:校验工作副本并保存快照;
+if (设备及保存均成功?) then (是)
+  :发布状态，显示凭条;
+else (否)
+  :丢弃副本，余额、钞箱及流水不变;
+endif
+stop
+
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+hide empty description
+[*] --> LOGGED_OUT
+LOGGED_OUT --> AUTHENTICATED : 账号密码验证成功
+LOGGED_OUT --> LOGGED_OUT : 验证失败
+AUTHENTICATED --> AUTHENTICATED : 有效请求 / 更新活动时间
+AUTHENTICATED --> EXPIRED : 空闲达到五分钟
+AUTHENTICATED --> LOGGED_OUT : 退卡 / 改密成功 / 旧密码失败
+EXPIRED --> LOGGED_OUT : 重新登录尝试或退卡
+LOGGED_OUT --> [*] : 退出程序
+
+@enduml

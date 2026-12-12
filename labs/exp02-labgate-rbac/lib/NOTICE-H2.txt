@@ -1,0 +1,10 @@
+This software contains an unmodified binary redistribution of H2 Database Engine.
+Project and source: https://github.com/h2database/h2database
+Binary coordinate: com.h2database:h2:2.5.252
+H2 is dual licensed under the Mozilla Public License 2.0 or Eclipse Public License 1.0.
+This distribution includes the MPL 2.0 text in LICENSE-MPL-2.0.txt.
+Original license information: https://h2database.github.io/html/license.html
+
+H2 is provided AS IS, without warranties or conditions of any kind.
+See the included license for its complete warranty disclaimer and limitation of liability.
+The H2 binary has not been modified. Source is available at the project URL and Maven Central.

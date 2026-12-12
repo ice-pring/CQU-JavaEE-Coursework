@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+
+title CQU Pulse 单次合规增量采集与多观察者联动时序图
+
+actor "管理员" as Admin
+participant "AdminCrawlController\n(ROLE_ADMIN + CSRF)" as Ctrl
+participant "CrawlOrchestratorService\n(409 并发防重锁)" as Orch
+participant "LiveSiteCrawlPipeline\n(Template Method)" as Pipe
+participant "SsrfUrlGuard &\nRobotsPolicyGuard" as Guard
+participant "HttpFetcher 装饰器链\n(熔断/重试/304/限流)" as Fetch
+participant "SiteParserRegistry\n(CQU_MAIN / CQU_NEWS)" as Parser
+participant "CleaningPipeline\n(5 阶段责任链)" as Clean
+participant "ArticleRepository\n(SimHash 跨站去重)" as Repo
+participant "CrawlEventBus\n(Observer 总线)" as Bus
+
+Admin -> Ctrl : POST /api/admin/crawl/run
+Ctrl -> Orch : triggerAsync(sourceCode)
+alt 该站点已在运行中
+  Orch --> Ctrl : 409 CRAWL_ALREADY_RUNNING
+else 锁定成功
+  Orch --> Ctrl : 200 accepted (异步线程执行)
+  Orch -> Pipe : execute(source)
+  Pipe -> Guard : 1. 校验 SSRF 白名单与 robots.txt (RFC 9309)
+  alt 命中 Disallow 或 401/403 (如 lib.cqu.edu.cn)
+    Pipe -> Bus : publish(ROBOTS_GUARD)
+    Pipe --> Orch : BLOCKED_BY_POLICY
+  else 合规放行
+    Pipe -> Fetch : 2. 抓取栏目列表页 (携带 ETag / Last-Modified)
+    alt 命中 HTTP 304 或校验头未变
+      Pipe -> Bus : publish(CONDITIONAL_304)
+      Pipe --> Orch : SUCCEEDED (省流短路)
+    else 内容有更新
+      Pipe -> Parser : 3. 策略解析列表条目
+      loop 逐篇采集新增详情页
+        Pipe -> Fetch : 礼貌限流抓取详情页
+        Pipe -> Parser : 精确隔离正文节点 (#vsb_content / .acontent)
+        Pipe -> Clean : XSS净化 -> URL归一化 -> 图片缓存 -> 日程/附件 -> SimHash
+        Pipe -> Repo : 标题归一化 / SHA-256 / SimHash 跨站去重入库
+        Pipe -> Bus : publish(ARTICLE_SAVED)
+        note right of Bus
+          四路观察者并发联动：
+          1) AuditLogListener 落库审计
+          2) SseCrawlFeedListener 推送管理台
+          3) SubscriptionAlertListener 命中读者订阅雷达
+          4) LuceneIndexSyncListener 增量同步 BM25 倒排索引
+        end note
+      end
+      Pipe --> Orch : SUCCEEDED / PARTIAL (记录健康度)
+    end
+  end
+end
+@enduml

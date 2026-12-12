@@ -1,0 +1,8 @@
+<%@ page pageEncoding="UTF-8" %>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f4fbf8">
+<title>CampusLoop · <c:out value="${pageTitle}"/></title>
+<script src="${base}/assets/theme.js?v=1"></script>
+<link rel="icon" href="${base}/assets/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${base}/assets/tokens.css?v=2"><link rel="stylesheet" href="${base}/assets/app.css?v=13"><link rel="stylesheet" href="${base}/assets/responsive.css?v=5"><link rel="stylesheet" href="${base}/assets/appearance.css?v=2">
+<link rel="stylesheet" href="${base}/assets/campus.css?v=7">

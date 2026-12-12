@@ -1,0 +1,53 @@
+<%@ page pageEncoding="UTF-8" %>
+    <section class="conversation-panel notification-panel" aria-label="通知内容" data-notification-pane>
+      <header class="notification-panel-header"><a class="icon-button conversation-back" href="${base}/conversations?view=list" aria-label="返回会话列表"><u:icon name="arrow_back"/></a><h2>通知</h2>
+        <c:if test="${unreadCount gt 0}"><form action="${base}/messages" method="post" data-notification-local><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="action" value="all"><input type="hidden" name="returnTo" value="/messages"><button class="button text compact"><u:icon name="done_all"/>全部标记已读</button></form></c:if>
+      </header>
+      <div class="notification-scroll">
+    <nav class="notification-categories" aria-label="通知类型"><a class="chip ${kind eq 'all' ? 'selected' : ''}" href="${base}/messages?unread=${unreadOnly ? 'true' : ''}">全部通知</a><a class="chip ${kind eq 'trade' ? 'selected' : ''}" href="${base}/messages?kind=trade&amp;unread=${unreadOnly ? 'true' : ''}">交易进展</a><a class="chip ${kind eq 'listing' ? 'selected' : ''}" href="${base}/messages?kind=listing&amp;unread=${unreadOnly ? 'true' : ''}">发布与审核</a><a class="chip ${kind eq 'system' ? 'selected' : ''}" href="${base}/messages?kind=system&amp;unread=${unreadOnly ? 'true' : ''}">系统通知</a>
+    </nav>
+    <div class="message-toolbar"><span class="muted">共${inbox.total}条${unreadOnly ? '未读' : ''}通知</span><a class="chip ${unreadOnly ? 'selected' : ''}" href="${base}/messages?kind=${kind}${unreadOnly ? '' : '&amp;unread=true'}"><u:icon name="${unreadOnly ? 'check_circle' : 'filter_list'}"/>只看未读<span class="unread-chip-count">${unreadCount}</span></a>
+    </div>
+    <c:choose>
+      <c:when test="${not empty messages}">
+        <div class="message-list">
+          <c:forEach items="${messages}" var="message">
+            <article class="message-card ${not message.read ? 'unread' : ''}"><span class="message-icon"><u:icon name="${not empty message.orderId ? 'shopping_bag' : not empty message.listingId ? 'inventory_2' : 'notifications'}"/></span>
+              <div class="message-body">
+                <div class="message-title">
+                  <h2><c:out value="${message.title}"/>
+                  </h2>
+                  <c:if test="${not message.read}"><span class="unread-label">未读</span>
+                  </c:if>
+                </div>
+                <p><c:out value="${message.body}"/>
+                </p>
+                <c:set var="listingLink" value="${not empty message.listingId and not message.listingDeleted}"/>
+                <c:if test="${not empty message.orderId or listingLink or not message.read}">
+                  <form action="${base}/messages" method="post" class="message-read-form"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="action" value="read"><input type="hidden" name="id" value="${message.id}"><input type="hidden" name="returnTo" value="${not empty message.orderId ? '/orders?id=' : listingLink ? '/listing?id=' : '/messages'}${not empty message.orderId ? message.orderId : listingLink ? message.listingId : ''}"><button class="button text compact">${not empty message.orderId ? '查看相关订单' : listingLink ? '查看商品与处理记录' : '标记已读'}<u:icon name="arrow_forward"/></button>
+                  </form>
+                </c:if>
+              </div><time>${message.time}</time>
+            </article>
+          </c:forEach>
+        </div>
+      </c:when>
+      <c:otherwise>
+        <div class="empty-state">
+          <div class="empty-icon"><u:icon name="notifications"/>
+          </div>
+          <h2>${unreadOnly ? '未读消息已经看完了' : '这里暂时没有消息'}</h2>
+          <p>发布或交易有进展时，会在这里通知你。</p><a class="button tonal" href="${base}/${unreadOnly ? 'messages' : 'market'}">${unreadOnly ? '查看全部通知' : '去逛逛集市'}</a>
+        </div>
+      </c:otherwise>
+    </c:choose>
+    <c:if test="${inbox.pages gt 1}">
+      <nav class="pagination" aria-label="消息分页">
+        <c:if test="${inbox.page gt 1}"><a class="button outlined compact" href="${base}/messages?kind=${kind}&amp;unread=${unreadOnly ? 'true' : ''}&amp;page=${inbox.page - 1}">上一页</a>
+        </c:if><span>第${inbox.page} / ${inbox.pages}页</span>
+        <c:if test="${inbox.page lt inbox.pages}"><a class="button outlined compact" href="${base}/messages?kind=${kind}&amp;unread=${unreadOnly ? 'true' : ''}&amp;page=${inbox.page + 1}">下一页</a>
+        </c:if>
+      </nav>
+    </c:if>
+      </div>
+    </section>

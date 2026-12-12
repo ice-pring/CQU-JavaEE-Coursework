@@ -1,0 +1,33 @@
+@startuml
+!include theme.puml
+title 报告核验：文件读取前后都检查授权上下文
+actor "任务所有者" as user #E7F3EE
+participant JobService as service #EAF2FB
+participant "AccessGateway\n与授权引擎" as gate #FFF2DA
+database "H2 / 任务与生成凭据" as db #EAF2F8
+collections "本机 CSV 文件" as file #F3ECFA
+user -> service : 核验报告 / 取得结果
+service -> gate : 进入受保护事务
+gate -> db : 校验所有者、能力、版本、激活角色
+db --> gate : 任务与生成凭据
+gate --> service : 短事务结束
+service -> file : 读取实际字节并计算 SHA-256
+file --> service : 实测长度与摘要
+note over service,file
+文件读取不持有策略行锁，其他任务可继续提交短事务。
+end note
+service -> gate : 再次进入受保护事务
+gate -> db : 再验身份、授权上下文与凭据
+alt 授权上下文已变化
+  gate --> service : 拒绝交付
+  service --> user : 请重新生成或重新核验
+else 授权仍满足
+  gate -> db : 同事务记录 MATCH / MISMATCH 证据
+  gate --> service : 核验结果
+  alt 摘要与长度都一致
+    service --> user : 展示生成凭据 / 允许取得文件路径
+  else 内容已变化
+    service --> user : 展示差异，拒绝取得结果
+  end
+end
+@enduml

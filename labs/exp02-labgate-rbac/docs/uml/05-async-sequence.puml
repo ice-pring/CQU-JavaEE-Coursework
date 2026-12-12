@@ -1,0 +1,45 @@
+@startuml
+!include theme.puml
+title 后台任务与前台并行执行
+actor "用户" as user #E8F2FB
+participant "命令行" as cli #E8F2FB
+participant JobService as jobs #ECF6EF
+participant "后台工作线程" as worker #F1EBF9
+database "H2" as db #FFF1D9
+collections "临时文件 / 结果" as files #F5F1E7
+user -> cli : 提交任务
+cli -> jobs : submit(session, creator, input)
+jobs -> db : 鉴权，保存提交身份、角色根与版本
+db --> jobs : QUEUED
+jobs ->> worker : executor.execute(task)
+jobs --> cli : 返回任务 ID
+cli --> user : 已提交，可继续其他操作
+par 后台准备
+  worker -> db : 校验策略版本，记录 RUNNING
+  worker -> worker : 真实 CSV 校验或报告计算
+  worker -> db : 检查点与进度
+  worker -> files : 准备临时结果
+else 前台操作
+  user -> cli : 浏览设备 / 查看任务 / 请求取消
+  cli -> jobs : 查询或协作式取消
+  jobs -> db : 受保护查询 / 提交取消意图与成功审计
+  jobs --> cli : 当前状态
+end
+worker -> db : 取得策略锁，重查版本、权限和已提交的取消意图
+alt 策略未变且未取消
+  group 发布短事务
+    worker -> files : 发布结果
+    worker -> db : 保存 SUCCEEDED 与成功审计并提交
+  end
+else 策略变化或已取消
+    worker -> db : 回滚发布事务
+    worker -> db : 独立事务记录失败/取消原因
+    worker -> files : 删除临时结果
+end
+worker ->> cli : 通知收件箱，前台在菜单边界读取
+note over db,files
+文件系统与 JDBC 不是分布式事务；
+确认失败时补偿清理文件；
+提交结果不确定时保留文件供核验。
+end note
+@enduml

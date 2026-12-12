@@ -1,0 +1,50 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+hide footbox
+actor 客户 as User
+participant ATM
+participant Deposit
+participant DepositSlot as Slot
+participant "BankDatabase" as Bank
+participant "仓储" as Store
+actor 后台操作员 as Admin
+User -> ATM : execute(存款请求)
+ATM -> Deposit : execute()
+Deposit -> Slot : isEnvelopeReceived(sensorValue)
+alt 没有信封或金额为 0
+  Deposit --> ATM : cancelled = true
+  ATM --> User : 交易取消
+else 已收信封
+  Deposit -> Bank : deposit(number, amount)
+  Bank -> Bank : 增加总余额 / PendingDeposit / 流水
+  Bank -> Store : save(working)
+  Store --> Bank : 成功
+  Bank -> Bank : committed = working
+  Bank --> Deposit : 存款编号
+  Deposit --> ATM : 待审核凭条
+  ATM --> User : 可用余额不变
+end
+... 关闭客户界面，后台取得同一数据目录锁 ...
+Admin -> Bank : authenticateAdministrator(pin)
+Bank --> Admin : MaintenanceToken
+Admin -> Bank : approveDeposit(id, token)
+Bank -> Bank : 增加可用余额 / 移除待审核项 / 审核流水
+Bank -> Store : save(working)
+Store --> Bank : 成功
+Bank -> Bank : committed = working
+Bank --> Admin : 审核成功，总余额不变
+
+@enduml

@@ -1,0 +1,18 @@
+<%@ page pageEncoding="UTF-8" %>
+</main>
+<footer class="site-footer"><span>CampusLoop<span class="footer-dot">·</span>让闲置，重新出发。</span><span>
+  <c:if test="${demoMode}">商品与账号均为演示数据<span class="footer-dot">·</span>
+  </c:if><a href="${base}/help">交易规则与帮助</a></span>
+</footer>
+</div>
+<div class="snackbar" role="status" aria-live="polite" data-snackbar><span><c:out value="${flash}"/></span><button type="button" aria-label="关闭提示"><u:icon name="close"/></button>
+</div>
+<c:if test="${not empty actor and actor.student and canPersonal}"><div class="product-actions-menu" id="product-actions-menu" role="menu" aria-label="商品操作" data-base="${base}" hidden>
+  <a role="menuitem" data-product-seller><u:icon name="person"/>查看卖家</a>
+  <a role="menuitem" href="${base}/mine" data-product-manage hidden><u:icon name="edit"/>管理我的发布</a>
+  <form action="${base}/interest" method="post" data-interest-form role="none"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="action" value="hide"><input type="hidden" name="id"><button type="submit" role="menuitem" data-product-hide><u:icon name="close"/>不感兴趣</button></form>
+</div></c:if>
+<script src="${base}/assets/app.js?v=9" defer></script>
+<script src="${base}/assets/campus.js?v=1" defer></script>
+<c:if test="${not empty actor and actor.student}"><script src="${base}/assets/listing-draft.js?v=1" defer data-listing-draft-context data-draft-base="${base}" data-draft-owner="${actor.id}" data-draft-space="${demoMode ? 'demo' : 'main'}" data-completed-item="${listingDraftReceipt.item}" data-completed-version="${listingDraftReceipt.version}" data-completed-token="<c:out value='${listingDraftReceipt.token}'/>"></script></c:if>
+<c:if test="${not empty actor and actor.student and canPersonal}"><script src="${base}/assets/product-actions.js?v=1" defer></script></c:if>

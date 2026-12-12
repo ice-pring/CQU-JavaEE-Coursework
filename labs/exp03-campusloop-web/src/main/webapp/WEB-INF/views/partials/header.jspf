@@ -1,0 +1,88 @@
+<%@ page pageEncoding="UTF-8" %>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<c:if test="${not empty actor}">
+  <aside class="navigation-rail ${staffWorkspace ? 'staff-rail' : ''}" aria-label="主要导航">
+    <a class="brand-mark" href="${base}${homePath}" aria-label="CampusLoop首页"><img src="${base}/assets/brand.svg" width="38" height="38" alt=""></a>
+    <c:if test="${empty actor or canPublish}"><a class="rail-fab" href="${base}/publish" aria-label="发布闲置"><u:icon name="add"/></a>
+    </c:if>
+    <nav class="rail-items">
+      <c:if test="${actor.student}">
+        <a class="rail-item ${active eq 'market' ? 'active' : ''}" href="${base}/market" ${active eq 'market' ? 'aria-current="page"' : ''}><span class="rail-icon"><u:icon name="storefront"/></span><span>闲置集市</span></a>
+        <c:if test="${canChatRead}"><a class="rail-item ${active eq 'conversations' or active eq 'messages' ? 'active' : ''}" href="${base}/conversations" data-chat-entry aria-label="消息${conversationUnread gt 0 ? '，有未读聊天' : ''}" ${active eq 'conversations' or active eq 'messages' ? 'aria-current="page"' : ''}><span class="rail-icon"><u:icon name="forum"/><span class="rail-unread" data-chat-unread data-chat-badge aria-hidden="true" ${conversationUnread gt 0 ? '' : 'hidden'}>${conversationUnread gt 99 ? '99+' : conversationUnread}</span></span><span>消息</span></a>
+        </c:if>
+        <c:if test="${empty actor or canPersonal}">    <a class="rail-item ${active eq 'favorites' ? 'active' : ''}" href="${base}/favorites" ${active eq 'favorites' ? 'aria-current="page"' : ''}><span class="rail-icon"><u:icon name="favorite"/></span><span>我的收藏</span></a>
+        </c:if>
+        <c:if test="${empty actor or capabilities['order:read']}">    <a class="rail-item ${active eq 'orders' ? 'active' : ''}" href="${base}/orders" ${active eq 'orders' ? 'aria-current="page"' : ''}><span class="rail-icon"><u:icon name="shopping_bag"/></span><span>我的交易</span></a>
+        </c:if>
+        <c:if test="${empty actor or capabilities['listing:read']}">    <a class="rail-item ${active eq 'mine' ? 'active' : ''}" href="${base}/mine" ${active eq 'mine' ? 'aria-current="page"' : ''}><span class="rail-icon"><u:icon name="inventory_2"/></span><span>我的发布</span></a>
+        </c:if>
+        <c:if test="${empty actor or canPersonal}">    <a class="rail-item ${active eq 'account' ? 'active' : ''} ${active eq 'favorites' ? 'mobile-personal-active' : ''}" href="${base}/account" ${active eq 'account' ? 'aria-current="page"' : ''}><span class="rail-icon"><u:icon name="account_circle"/></span><span>个人中心</span></a>
+        </c:if>
+      </c:if>
+      <c:if test="${staffWorkspace}">
+        <c:if test="${canGovern}"><a class="rail-item ${active eq 'admin' ? 'active' : ''}" href="${base}/admin"><span class="rail-icon"><u:icon name="shield"/></span><span>管理总览</span></a>
+        </c:if>
+        <c:if test="${canReview}"><a class="rail-item ${active eq 'review' ? 'active' : ''}" href="${base}/review"><span class="rail-icon"><u:icon name="check_circle"/></span><span>商品审核</span></a>
+        </c:if>
+        <c:if test="${canGovern}"><a class="rail-item ${active eq 'governance' ? 'active' : ''}" href="${base}/governance"><span class="rail-icon"><u:icon name="person"/></span><span>账号与权限</span></a>
+        </c:if>
+        <c:if test="${canAudit}"><a class="rail-item ${active eq 'audit' ? 'active' : ''}" href="${base}/audit"><span class="rail-icon"><u:icon name="history"/></span><span>审计记录</span></a>
+        </c:if>
+        <c:if test="${canSystem}"><a class="rail-item ${active eq 'operations' ? 'active' : ''}" href="${base}/operations"><span class="rail-icon"><u:icon name="shield"/></span><span>运行中心</span></a>
+        </c:if>
+      </c:if>
+    </nav>
+    <a class="rail-item rail-bottom ${active eq 'help' ? 'active' : ''}" href="${base}/help"><span class="rail-icon"><u:icon name="help_outline"/></span><span>使用帮助</span></a>
+  </aside>
+</c:if>
+<div class="app-frame ${empty actor ? 'guest-frame' : ''} ${staffWorkspace ? 'staff-frame' : ''}">
+  <header class="top-bar">
+    <a class="wordmark" href="${base}${empty actor ? '/login' : homePath}">CampusLoop<span>${staffWorkspace ? (actor.kind eq 'ADMIN' ? '平台管理控制台' : '内容审核工作台') : '校园闲置交易'}</span></a>
+    <c:choose>
+      <c:when test="${not empty actor and actor.student}">
+        <form class="top-search" action="${base}/market" method="get" role="search"><u:icon name="search"/><input name="q" aria-label="搜索校园闲置" placeholder="搜索你想接过的好物" value="<c:out value='${keyword}'/>"><button class="search-submit" aria-label="搜索"><u:icon name="arrow_forward"/></button>
+        </form>
+      </c:when>
+      <c:otherwise><span class="workspace-context">${staffWorkspace ? actor.kindLabel : '连接每个校区的好物与同学'}</span>
+      </c:otherwise>
+    </c:choose>
+    <div class="top-actions">
+      <div class="theme-control" data-theme-control><button type="button" class="icon-button" data-theme-button aria-label="选择外观" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" hidden><u:icon name="desktop_windows"/></button>
+        <div class="theme-menu" id="theme-menu" data-theme-menu role="menu" aria-label="外观模式" hidden>
+          <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="light"><u:icon name="light_mode"/><span>浅色</span><u:icon name="check"/></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="dark"><u:icon name="dark_mode"/><span>深色</span><u:icon name="check"/></button>
+          <button type="button" role="menuitemradio" aria-checked="true" data-theme-option="system"><u:icon name="desktop_windows"/><span>跟随系统</span><u:icon name="check"/></button>
+        </div>
+      </div>
+      <c:if test="${demoMode}"><span class="demo-pill"><span></span>演示空间</span>
+      </c:if>
+      <c:if test="${not empty actor and canPersonal}"><a class="icon-button notification-button ${active eq 'messages' ? 'selected' : ''}" data-notification-entry href="${base}/messages" aria-label="通知${unreadCount gt 0 ? '，有未读通知' : ''}"><u:icon name="notifications"/><i class="notification-dot" ${unreadCount gt 0 ? '' : 'hidden'}></i></a>
+      </c:if>
+      <c:choose>
+        <c:when test="${not empty actor}"><details class="profile-menu"><summary aria-label="账号菜单"><span class="avatar ${actor.color}">${actor.initial}</span></summary>
+          <div class="profile-panel"><strong><c:out value="${actor.name}"/></strong><span class="muted">${staffWorkspace ? actor.kindLabel : actor.campus}</span>
+            <c:if test="${canPersonal}"><a href="${base}/account"><u:icon name="account_circle"/>个人中心</a><a href="${base}/settings"><u:icon name="settings"/>资料设置</a><a href="${base}/addresses"><u:icon name="location_on"/>地址管理</a>
+              <a href="${base}/hidden"><u:icon name="visibility"/>不感兴趣的商品</a>
+            </c:if>
+            <c:if test="${canChatRead}"><a href="${base}/conversations"><u:icon name="forum"/>消息</a>
+            </c:if>
+            <c:if test="${canReview or canGovern or canAudit or canSystem}"><a href="${base}/${canGovern ? 'governance' : canAudit ? 'audit' : canReview ? 'review' : 'operations'}"><u:icon name="shield"/>管理工作台</a>
+            </c:if>
+            <a href="${base}/help"><u:icon name="help_outline"/>使用帮助</a>
+            <c:if test="${capabilities['order:read']}"><a href="${base}/${staffWorkspace ? 'transactions' : 'orders'}"><u:icon name="shopping_bag"/>${staffWorkspace ? '交易查阅' : '我的交易'}</a>
+            </c:if>
+            <c:if test="${capabilities['report:manage']}"><a href="${base}/exports"><u:icon name="description"/>导出任务</a>
+            </c:if>
+            <c:if test="${demoMode}"><a href="${base}/login"><u:icon name="person"/>切换演示账号</a>
+            </c:if>
+            <form action="${base}/auth" method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="action" value="logout"><button><u:icon name="logout"/>退出登录</button>
+            </form>
+          </div></details>
+        </c:when>
+        <c:otherwise><a class="button tonal compact" href="${base}/login">登录 / 注册</a>
+        </c:otherwise>
+      </c:choose>
+    </div>
+  </header>
+  <main class="page-content" id="main-content">
+    <%@ include file="management-nav.jspf" %>

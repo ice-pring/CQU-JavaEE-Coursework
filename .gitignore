@@ -1,0 +1,42 @@
+# Build & dependency outputs
+target/
+build/
+dist/
+out/
+node_modules/
+__pycache__/
+*.pyc
+*.class
+*.war
+*.jar
+!labs/exp02-labgate-rbac/lib/h2-*.jar
+
+# Runtime data, tool caches & logs
+.runtime/
+.m2/
+.tools/
+data/
+logs/
+*.mv.db
+*.trace.db
+*.log
+*.pid
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Secrets & local env
+.env
+.env.local
+.env.*.local
+
+# Course deliverables / media
+*.docx
+*.pdf
+*.mp4
+*.wav
+*.zip

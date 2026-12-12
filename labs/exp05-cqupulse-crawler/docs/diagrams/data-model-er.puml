@@ -1,0 +1,174 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 11
+skinparam dpi 150
+skinparam roundcorner 6
+
+title CQU Pulse（重大脉动）嵌入式 H2 关系数据模型（13 张核心表）
+
+entity "crawl_source\n数据源与合规策略" as crawl_source {
+  * id : BIGINT <<PK>>
+  --
+  * code : VARCHAR(64) <<UQ>>
+  name : VARCHAR(128)
+  site_name : VARCHAR(128)
+  host : VARCHAR(128)
+  list_url : VARCHAR(512)
+  parser_code : VARCHAR(64)
+  category : VARCHAR(64)
+  enabled : BOOLEAN
+  compliance_demo : BOOLEAN
+  min_interval_ms : BIGINT
+  max_items : INT
+  last_etag : VARCHAR(256)
+  last_modified : VARCHAR(128)
+  last_status : VARCHAR(32)
+  last_health_score : DOUBLE
+}
+
+entity "crawl_job\n采集任务审计" as crawl_job {
+  * id : BIGINT <<PK>>
+  --
+  source_id : BIGINT <<FK>>
+  source_code : VARCHAR(64)
+  trigger_type : VARCHAR(32)
+  status : VARCHAR(32)
+  duration_ms : BIGINT
+  fetched_pages : INT
+  skipped_304 : INT
+  new_articles : INT
+  merged_duplicates : INT
+  failed_items : INT
+  health_score : DOUBLE
+}
+
+entity "crawl_log\n实时采集日志" as crawl_log {
+  * id : BIGINT <<PK>>
+  --
+  job_id : BIGINT <<FK>>
+  source_code : VARCHAR(64)
+  level : VARCHAR(16)
+  stage : VARCHAR(48)
+  target_url : VARCHAR(1024)
+  message : VARCHAR(1024)
+  created_at : TIMESTAMP
+}
+
+entity "news_article\n校内新闻主表" as news_article {
+  * id : BIGINT <<PK>>
+  --
+  * canonical_url : VARCHAR(768) <<UQ>>
+  * source_id : BIGINT <<FK>>
+  channel : VARCHAR(64)
+  title : VARCHAR(512)
+  normalized_title : VARCHAR(512)
+  author : VARCHAR(256)
+  published_at : TIMESTAMP
+  clean_html : CLOB
+  plain_text : CLOB
+  raw_html_sample : CLOB
+  cover_image_url : VARCHAR(512)
+  event_time_text : VARCHAR(256)
+  event_start_at : TIMESTAMP
+  event_location : VARCHAR(256)
+  event_speaker : VARCHAR(256)
+  content_sha256 : VARCHAR(64)
+  simhash_64 : BIGINT
+  search_tokens : CLOB
+}
+
+entity "article_attachment\n原文附件" as article_attachment {
+  * id : BIGINT <<PK>>
+  --
+  * article_id : BIGINT <<FK>>
+  file_name : VARCHAR(512)
+  file_url : VARCHAR(1024)
+  file_ext : VARCHAR(32)
+}
+
+entity "article_source_alias\n跨站去重溯源" as article_source_alias {
+  * id : BIGINT <<PK>>
+  --
+  * article_id : BIGINT <<FK>>
+  source_id : BIGINT
+  origin_url : VARCHAR(768) <<UQ>>
+  origin_title : VARCHAR(512)
+  match_reason : VARCHAR(128)
+}
+
+entity "media_asset\n本地防盗链图片" as media_asset {
+  * sha256 : VARCHAR(64) <<PK>>
+  --
+  origin_url : VARCHAR(1024)
+  content_type : VARCHAR(128)
+  file_ext : VARCHAR(16)
+  byte_size : BIGINT
+}
+
+entity "admin_account\n用户与角色账户" as admin_account {
+  * id : BIGINT <<PK>>
+  --
+  * username : VARCHAR(64) <<UQ>>
+  display_name : VARCHAR(128)
+  password_hash : VARCHAR(256)
+  role : VARCHAR(32)
+}
+
+entity "reader_bookmark\n云端/匿名收藏" as reader_bookmark {
+  * id : BIGINT <<PK>>
+  --
+  * client_id : VARCHAR(64)
+  * article_id : BIGINT <<FK>>
+}
+
+entity "reader_subscription\n关键词订阅规则" as reader_subscription {
+  * id : BIGINT <<PK>>
+  --
+  * username : VARCHAR(64)
+  * keyword : VARCHAR(64)
+  channel : VARCHAR(64)
+}
+
+entity "reader_alert\n订阅命中提醒" as reader_alert {
+  * id : BIGINT <<PK>>
+  --
+  * username : VARCHAR(64)
+  * article_id : BIGINT <<FK>>
+  matched_keyword : VARCHAR(64)
+  is_read : BOOLEAN
+}
+
+entity "reader_note\n个人阅读笔记" as reader_note {
+  * id : BIGINT <<PK>>
+  --
+  * username : VARCHAR(64)
+  * article_id : BIGINT <<FK>>
+  content : VARCHAR(2000)
+}
+
+entity "reader_history\n阅读足迹历史" as reader_history {
+  * id : BIGINT <<PK>>
+  --
+  * username : VARCHAR(64)
+  * article_id : BIGINT <<FK>>
+  viewed_at : TIMESTAMP
+}
+
+crawl_source ||--o{ crawl_job : "调度执行"
+crawl_job ||--o{ crawl_log : "产生轨迹"
+crawl_source ||--o{ news_article : "归属主源"
+news_article ||--o{ article_attachment : "CASCADE"
+news_article ||--o{ article_source_alias : "跨站合并"
+news_article ||--o{ reader_bookmark : "CASCADE"
+news_article ||--o{ reader_alert : "Observer 命中"
+news_article ||--o{ reader_note : "CASCADE"
+news_article ||--o{ reader_history : "CASCADE"
+admin_account ||--o{ reader_subscription : "订阅"
+admin_account ||--o{ reader_alert : "提醒"
+admin_account ||--o{ reader_note : "批注"
+admin_account ||--o{ reader_history : "历史"
+
+@enduml

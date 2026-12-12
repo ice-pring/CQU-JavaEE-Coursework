@@ -1,0 +1,43 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+hide empty members
+abstract class Transaction {
+ - accountNumber : String
+ - bankDatabase : BankDatabase
+ {abstract} + execute()
+}
+class Transfer {
+ - target : String
+ - amount : Money
+ + execute()
+}
+class HistoryInquiry {
+ + execute()
+}
+class ChangePin {
+ - oldPin : char[]
+ - newPin : char[]
+ + execute()
+}
+Transaction <|-- Transfer
+Transaction <|-- HistoryInquiry
+Transaction <|-- ChangePin
+note top of Transaction
+和查询、取款、存款共用父类
+工厂增加分支，控制器 execute 不变
+end note
+
+@enduml

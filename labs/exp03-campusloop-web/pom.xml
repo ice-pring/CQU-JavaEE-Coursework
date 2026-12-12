@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>cn.campusloop</groupId><artifactId>campusloop-web</artifactId><version>0.1.0</version>
+  <packaging>war</packaging>
+  <name>CampusLoop Web</name>
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <tomcat.version>10.1.61</tomcat.version>
+  </properties>
+  <dependencies>
+    <dependency><groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId><version>6.0.0</version><scope>provided</scope></dependency>
+    <dependency><groupId>jakarta.servlet.jsp.jstl</groupId><artifactId>jakarta.servlet.jsp.jstl-api</artifactId><version>3.0.2</version></dependency>
+    <dependency><groupId>org.glassfish.web</groupId><artifactId>jakarta.servlet.jsp.jstl</artifactId><version>3.0.1</version></dependency>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.5.252</version></dependency>
+    <dependency><groupId>org.apache.lucene</groupId><artifactId>lucene-analysis-smartcn</artifactId><version>9.12.3</version></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.13.4</version><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <finalName>campusloop-web</finalName>
+    <plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version><configuration><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs></configuration></plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-war-plugin</artifactId><version>3.5.0</version>
+        <configuration><webXml>${project.build.directory}/jspc/web.xml</webXml></configuration>
+        <executions>
+          <execution>
+            <id>stage-jsp-webapp</id><phase>prepare-package</phase><goals><goal>exploded</goal></goals>
+            <configuration><webXml>${project.basedir}/src/main/webapp/WEB-INF/web.xml</webXml></configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId><version>3.2.0</version>
+        <dependencies>
+          <dependency><groupId>org.apache.tomcat</groupId><artifactId>tomcat-jasper</artifactId><version>${tomcat.version}</version></dependency>
+          <dependency><groupId>org.apache.tomcat</groupId><artifactId>tomcat-juli</artifactId><version>${tomcat.version}</version></dependency>
+        </dependencies>
+        <executions>
+          <!-- 清理生成物，避免删除或重命名页面后继续打包旧的Servlet与映射。 -->
+          <execution>
+            <id>reset-jsp-output</id><phase>process-classes</phase><goals><goal>run</goal></goals>
+            <configuration><target>
+              <delete dir="${project.build.directory}/jspc"/>
+              <delete dir="${project.build.directory}/${project.build.finalName}"/>
+              <delete dir="${project.build.outputDirectory}/org/apache/jsp"/>
+            </target></configuration>
+          </execution>
+          <!-- 构建时完成JSP及自定义标签的编译；首访直接使用WAR中的页面类。 -->
+          <execution>
+            <id>precompile-jsp</id><phase>prepare-package</phase><goals><goal>run</goal></goals>
+            <configuration><target>
+              <mkdir dir="${project.build.directory}/jspc"/>
+              <path id="jspc.classpath">
+                <path refid="maven.plugin.classpath"/>
+                <path refid="maven.compile.classpath"/>
+              </path>
+              <taskdef name="jasper" classname="org.apache.jasper.JspC" classpathref="jspc.classpath"/>
+              <jasper uriroot="${project.build.directory}/${project.build.finalName}"
+                      outputDir="${project.build.directory}/jspc" compile="true" failOnError="true"
+                      validateXml="false" javaEncoding="UTF-8" compilerSourceVM="17" compilerTargetVM="17"
+                      webXmlInclude="${project.build.directory}/jspc/mappings.xml" addWebXmlMappings="true"/>
+              <copy todir="${project.build.outputDirectory}">
+                <fileset dir="${project.build.directory}/jspc" includes="**/*.class"/>
+              </copy>
+              <copy file="${project.build.directory}/${project.build.finalName}/WEB-INF/web.xml"
+                    tofile="${project.build.directory}/jspc/web.xml"/>
+            </target></configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version><configuration><argLine>-Dfile.encoding=UTF-8</argLine></configuration></plugin>
+    </plugins>
+  </build>
+</project>

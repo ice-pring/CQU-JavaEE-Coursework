@@ -1,0 +1,71 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+hide empty members
+class BankDatabase {
+  - committed : BankState
+  - store : StateStore
+  - update(action) : T
+}
+class BankState {
+  - accounts : Map<String, Account>
+  - cashBills : int
+  - ledger : List<LedgerEntry>
+  - pending : List<PendingDeposit>
+  + copy() : BankState
+  + validate() : void
+}
+class Account {
+  - accountNumber : String
+  - credential : Credential
+  - availableBalance : Money
+  - totalBalance : Money
+  - failedAttempts : int
+  - lockedUntil : Instant
+  - withdrawalDate : LocalDate
+  - dailyWithdrawn : Money
+  + withdraw(amount, date) : Account
+  + credit(amount, pending) : Account
+  + settle(amount) : Account
+}
+class Money <<record>> {
+  - cents : long
+  + yuan(text) : Money
+  + plus(other) : Money
+  + minus(other) : Money
+}
+class LedgerEntry <<record>> {
+  - transactionId : String
+  - accountNumber : String
+  - kind : Kind
+  - amount : Money
+  - availableAfter : Money
+  - totalAfter : Money
+}
+class PendingDeposit <<record>> {
+  - id : String
+  - accountNumber : String
+  - amount : Money
+  - createdAt : Instant
+}
+BankDatabase --> "1" BankState : 已提交快照
+BankState o-- "1..*" Account : 不可变账户集合
+BankState *-- "0..*" LedgerEntry
+BankState *-- "0..*" PendingDeposit
+Account --> Money
+LedgerEntry --> Money
+PendingDeposit --> Money
+
+@enduml

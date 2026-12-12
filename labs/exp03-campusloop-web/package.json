@@ -1,0 +1,13 @@
+{
+  "name": "campusloop-design-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tokens": "node tools/generate_tokens.mjs",
+    "test:theme": "node --test tools/theme.test.mjs"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "0.3.0",
+    "prettier": "3.6.2"
+  }
+}

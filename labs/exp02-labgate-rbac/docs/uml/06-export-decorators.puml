@@ -1,0 +1,39 @@
+@startuml
+!include theme.puml
+title 可核验报告中的装饰器模式
+top to bottom direction
+interface ReportWriter #E7F3EE {
+  writeRow(values : String[]) : void
+  close() : void
+}
+class CsvWriter #EAF2FB {
+  writer : Writer
+  writeRow(values : String[]) : void
+}
+abstract class ReportWriterDecorator #FFF2DA {
+  delegate : ReportWriter [1]
+  writeRow(values : String[]) : void
+  close() : void
+}
+class FormulaSafeReportWriter #F3ECFA {
+  writeRow(values : String[]) : void
+}
+class CountingReportWriter #E8F5F7 {
+  rows : long
+  headerRows : int
+  dataRows() : long
+}
+ReportWriter <|.. CsvWriter
+ReportWriter <|.. ReportWriterDecorator
+ReportWriterDecorator <|-- FormulaSafeReportWriter
+ReportWriterDecorator <|-- CountingReportWriter
+note bottom of FormulaSafeReportWriter
+按单元格处理公式前缀，再交给 CSV 层转义。
+调用者原始数组保持不变。
+end note
+note bottom of CountingReportWriter
+ExportLoansTask 实际装配：计数(安全(CSV))。
+排除表头，只计成功写入的记录。
+组件关闭沿委托链传递。
+end note
+@enduml

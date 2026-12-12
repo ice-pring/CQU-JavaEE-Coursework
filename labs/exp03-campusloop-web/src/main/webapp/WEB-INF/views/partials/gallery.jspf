@@ -1,0 +1,23 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="gallery ${galleryCompact ? 'snapshot-gallery' : ''}" data-gallery>
+  <div class="gallery-stage detail-photo">
+    <button class="gallery-open" type="button" data-gallery-open aria-label="放大查看商品照片"><img src="${base}/${galleryImages[0]}" alt="<c:out value='${galleryTitle}'/>" width="1200" height="1000" data-gallery-main></button>
+    <span class="gallery-counter" data-gallery-counter>1 / ${fn:length(galleryImages)}</span>
+    <c:if test="${fn:length(galleryImages) gt 1}"><button class="icon-button gallery-prev" type="button" data-gallery-step="-1" aria-label="上一张商品照片"><u:icon name="chevron_left"/></button><button class="icon-button gallery-next" type="button" data-gallery-step="1" aria-label="下一张商品照片"><u:icon name="chevron_right"/></button>
+    </c:if>
+    <span class="gallery-zoom-hint"><u:icon name="visibility"/>点击查看大图</span>
+  </div>
+  <div class="gallery-thumbnails ${fn:length(galleryImages) eq 1 ? 'single' : ''}" aria-label="商品照片缩略图">
+    <c:forEach items="${galleryImages}" var="photo" varStatus="photoIndex"><button type="button" class="gallery-thumb ${photoIndex.first ? 'selected' : ''}" data-gallery-index="${photoIndex.index}" aria-label="查看第${photoIndex.count}张商品照片" aria-pressed="${photoIndex.first}"><img src="${base}/<c:out value='${photo}'/>" alt="第${photoIndex.count}张商品照片" width="120" height="96" loading="lazy"></button>
+    </c:forEach>
+  </div>
+  <dialog class="dialog gallery-dialog" aria-label="商品照片大图" data-gallery-dialog>
+    <div class="gallery-dialog-heading">
+      <h2><c:out value="${galleryTitle}"/>
+      </h2><button class="icon-button" type="button" data-close-dialog aria-label="关闭商品大图"><u:icon name="close"/></button>
+    </div>
+    <img class="gallery-large" alt="商品照片大图" data-gallery-large>
+    <div class="gallery-dialog-controls"><button class="button text compact" type="button" data-gallery-step="-1">上一张<u:icon name="chevron_left"/></button><span data-gallery-large-counter>1 / ${fn:length(galleryImages)}</span><button class="button text compact" type="button" data-gallery-step="1">下一张<u:icon name="chevron_right"/></button>
+    </div>
+  </dialog>
+</div>

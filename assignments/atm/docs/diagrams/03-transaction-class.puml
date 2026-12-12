@@ -1,0 +1,63 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+hide empty members
+class ATM {
+  - currentAccountNumber : String
+  - state : SessionState
+  - lastActivity : Instant
+  + login(number, pin) : AccountView
+  + execute(request) : TransactionResult
+  + logout() : void
+}
+class TransactionFactory {
+  - bank : BankDatabase
+  - dispenser : CashDispenser
+  - slot : DepositSlot
+  + create(number, request)
+}
+abstract class Transaction {
+  - accountNumber : String
+  - bankDatabase : BankDatabase
+  + getAccountNumber() : String
+  # getBankDatabase() : BankDatabase
+  {abstract} + execute()
+}
+class BalanceInquiry {
+  + execute()
+}
+class Withdrawal {
+  - amount : Money
+  - cashDispenser : CashDispenser
+  + execute()
+}
+class Deposit {
+  - amount : Money
+  - envelopeReceived : boolean
+  - depositSlot : DepositSlot
+  + execute()
+}
+class BankDatabase
+ATM --> TransactionFactory
+ATM ..> Transaction : 父类引用 execute()
+TransactionFactory ..> Transaction : 创建
+Transaction --> BankDatabase
+Transaction <|-- BalanceInquiry
+Transaction <|-- Withdrawal
+Transaction <|-- Deposit
+BalanceInquiry -[hidden]right- Withdrawal
+Withdrawal -[hidden]right- Deposit
+
+@enduml

@@ -1,0 +1,57 @@
+<%@ page pageEncoding="UTF-8" %>
+    <aside class="conversation-sidebar" aria-label="会话列表">
+      <div class="conversation-sidebar-heading">
+        <h2 id="conversation-sidebar-title" tabindex="-1">消息</h2><span class="muted" data-contact-total><c:if test="${canChatRead}">${conversationInbox.total}个会话</c:if></span>
+      </div>
+      <c:if test="${canPersonal}">
+        <a class="conversation-contact notification-contact ${active eq 'messages' ? 'active' : ''}" href="${base}/messages" data-notification-contact ${active eq 'messages' ? 'aria-current="page"' : ''}>
+          <span class="avatar"><u:icon name="notifications"/></span>
+          <div class="contact-copy"><div class="contact-name"><strong>通知</strong><time>${notificationPreview.time}</time></div>
+            <div class="contact-preview"><span><c:out value="${empty notificationPreview ? '暂时没有通知' : notificationPreview.title}"/></span><b class="chat-count" data-notification-count ${unreadCount gt 0 ? '' : 'hidden'}>${unreadCount gt 99 ? '99+' : unreadCount}</b></div>
+          </div>
+        </a>
+      </c:if>
+      <c:if test="${canChatRead}">
+      <form class="conversation-search" action="${base}/conversations" method="get" role="search"><u:icon name="search"/><input name="q" maxlength="80" aria-label="搜索咨询商品" placeholder="搜索聊过的商品" value="<c:out value='${conversationQuery}'/>"><input type="hidden" name="unread" value="${conversationUnreadOnly}"><button class="icon-button" aria-label="搜索咨询"><u:icon name="arrow_forward"/></button>
+      </form>
+      <c:url var="unreadUrl" value="/conversations"><c:param name="q" value="${conversationQuery}"/><c:param name="unread" value="${not conversationUnreadOnly}"/><c:param name="view" value="list"/></c:url>
+      <div class="conversation-filter"><a class="chip ${conversationUnreadOnly ? 'selected' : ''}" href="<c:out value='${unreadUrl}'/>"><u:icon name="filter_list"/>只看未读</a><button type="button" class="button text compact conversation-select" data-select-conversations hidden>多选</button>
+      </div>
+      <p class="conversation-connection" role="status" data-chat-sync hidden></p>
+      <div class="conversation-contacts" data-chat-contacts>
+        <c:forEach items="${conversationInbox.items}" var="contact"><c:url var="contactUrl" value="/conversations"><c:param name="id" value="${contact.id}"/><c:param name="q" value="${conversationQuery}"/><c:param name="unread" value="${conversationUnreadOnly}"/><c:param name="page" value="${conversationInbox.page}"/></c:url>
+          <div class="conversation-contact ${conversation.id eq contact.id ? 'active' : ''}" data-contact-row="${contact.id}"><input class="conversation-check" type="checkbox" value="${contact.id}:${contact.lastSequence}" aria-label="选择与<c:out value='${contact.peerName}'/>关于<c:out value='${contact.title}'/>的会话" hidden><a class="avatar ${contact.peerColor}" href="${base}/seller?id=${contact.peerId}" aria-label="查看<c:out value='${contact.peerName}'/>的个人资料"><c:out value="${contact.peerInitial}"/></a>
+          <a class="contact-copy" data-contact-id="${contact.id}" href="<c:out value='${contactUrl}'/>">
+            <div class="contact-name"><strong><c:out value="${contact.peerName}"/></strong><time>${contact.time}</time>
+            </div><span class="contact-product"><c:out value="${contact.title}"/></span>
+            <div class="contact-preview"><span><c:out value="${contact.preview}"/></span>
+              <c:if test="${contact.unread gt 0}"><b class="chat-count">${contact.unread gt 99 ? '99+' : contact.unread}</b>
+              </c:if>
+            </div>
+          </a></div>
+        </c:forEach>
+        <c:if test="${empty conversationInbox.items}">
+          <div class="conversation-no-contacts"><u:icon name="forum"/>
+            <p>${conversationUnreadOnly ? '未读咨询已看完' : empty conversationQuery ? '还没有商品咨询' : '没有找到相关咨询'}</p><span>从商品详情开始聊聊吧。</span>
+          </div>
+        </c:if>
+      </div>
+      <nav class="pagination conversation-pagination" aria-label="咨询分页" data-contact-pagination>
+        <c:if test="${conversationInbox.page gt 1}"><c:url var="previousUrl" value="/conversations"><c:param name="page" value="${conversationInbox.page - 1}"/><c:param name="q" value="${conversationQuery}"/><c:param name="unread" value="${conversationUnreadOnly}"/><c:param name="view" value="list"/></c:url><a href="<c:out value='${previousUrl}'/>">上一页</a>
+        </c:if><span>${conversationInbox.page} / ${conversationInbox.pages}</span>
+        <c:if test="${conversationInbox.page lt conversationInbox.pages}"><c:url var="nextUrl" value="/conversations"><c:param name="page" value="${conversationInbox.page + 1}"/><c:param name="q" value="${conversationQuery}"/><c:param name="unread" value="${conversationUnreadOnly}"/><c:param name="view" value="list"/></c:url><a href="<c:out value='${nextUrl}'/>">下一页</a>
+        </c:if>
+      </nav>
+      <div class="conversation-bulk" data-conversation-bulk hidden>
+        <span data-conversation-selection-count aria-live="polite">已选0项</span><button type="button" class="button text compact danger-text" data-review-conversation-delete disabled><u:icon name="delete"/>删除</button>
+      </div>
+      <dialog class="dialog" aria-labelledby="conversation-delete-title" data-conversation-delete-dialog><u:icon name="delete"/>
+        <h2 id="conversation-delete-title" data-conversation-delete-title>删除所选会话？</h2>
+        <p>只删除你这边的聊天记录。有新消息时，会话会重新出现。</p>
+        <form method="post" action="${base}/conversations" data-conversation-delete-form><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="action" value="delete">
+          <p class="conversation-delete-error" data-conversation-delete-error role="alert" hidden></p>
+          <div class="dialog-actions"><button type="button" class="button text" data-close-dialog autofocus>取消</button><button type="submit" class="button outlined danger-text">确认删除</button></div>
+        </form>
+      </dialog>
+      </c:if>
+    </aside>

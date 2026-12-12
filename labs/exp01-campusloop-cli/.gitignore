@@ -1,0 +1,18 @@
+# 编译产物（由 build.ps1 / test.ps1 生成，不与源码混放）
+build/
+
+# Java 编译输出
+*.class
+*.jar
+
+# IDE 与编辑器
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+out/
+
+# 系统文件
+Thumbs.db
+desktop.ini

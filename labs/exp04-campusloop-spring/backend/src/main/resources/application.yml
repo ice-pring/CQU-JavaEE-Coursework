@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: campusloop-api
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 32MB
+server:
+  address: 127.0.0.1
+  port: 8084
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: CAMPUSLOOP4SESSION
+        http-only: true
+        same-site: lax
+campusloop:
+  data-root: ./.runtime
+  demo: false

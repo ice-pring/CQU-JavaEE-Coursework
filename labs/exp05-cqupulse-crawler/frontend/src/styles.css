@@ -1,0 +1,439 @@
+/* CQU Pulse 全局设计令牌与基础样式体系
+ * 由 :root[data-skin][data-mode] 驱动 3 皮肤 × 明暗色板矩阵、View Transitions 过渡与全站复用原子组件 */
+
+/* 字体家族令牌 */
+:root {
+  --font-editorial: "Noto Serif SC", "Source Han Serif SC", "STZhongsong", "Songti SC", Georgia, serif;
+  --font-modern: "Noto Sans SC", "PingFang SC", "MiSans", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+/* 主题色板矩阵（3 皮肤 × Light / Dark） */
+
+/* 1. Editorial Gazette (报刊头版风 · 重大蓝 CQU Blue，硬朗 4px 圆角与衬线大标题) */
+:root[data-skin="editorial"][data-mode="light"] {
+  --bg: #F6F9FC;
+  --surface: #FFFFFF;
+  --surface-alt: #EBF1F8;
+  --border: #D4DFEC;
+  --rule: #162436;
+  --text: #0F1C2E;
+  --muted: #50637A;
+  --accent: #124E96;
+  --accent-bg: #E2EEFC;
+  --accent-text: #0C3B75;
+  --secondary: #8C232A;
+  --secondary-bg: #F9E9EA;
+  --radius: 4px;
+  --title-font: var(--font-editorial);
+}
+:root[data-skin="editorial"][data-mode="dark"] {
+  --bg: #0D131D;
+  --surface: #141C2B;
+  --surface-alt: #1C273A;
+  --border: #27364F;
+  --rule: #7A92B3;
+  --text: #EDF3FC;
+  --muted: #93A6C0;
+  --accent: #5BA3FA;
+  --accent-bg: #173054;
+  --accent-text: #9CC9FE;
+  --secondary: #E26D6A;
+  --secondary-bg: #361E20;
+  --radius: 4px;
+  --title-font: var(--font-editorial);
+}
+
+/* 2. Modern Visual Feed (现代卡片流 · 绯红书卷 Crimson，柔和 16px 大圆角与暖色底纹) */
+:root[data-skin="modern"][data-mode="light"] {
+  --bg: #FAF5F2;
+  --surface: #FFFFFF;
+  --surface-alt: #F3EAE5;
+  --border: #E5D7D0;
+  --rule: #E5D7D0;
+  --text: #1E1614;
+  --muted: #695A55;
+  --accent: #A61F2B;
+  --accent-bg: #FCE9EB;
+  --accent-text: #851520;
+  --secondary: #12569A;
+  --secondary-bg: #E4EFFA;
+  --radius: 16px;
+  --title-font: var(--font-modern);
+}
+:root[data-skin="modern"][data-mode="dark"] {
+  --bg: #161112;
+  --surface: #1F1819;
+  --surface-alt: #2A2022;
+  --border: #3B2D30;
+  --rule: #3B2D30;
+  --text: #F9F2F1;
+  --muted: #B09D9A;
+  --accent: #E25B63;
+  --accent-bg: #3D1C21;
+  --accent-text: #FCA5AA;
+  --secondary: #6AA7E8;
+  --secondary-bg: #1B2C42;
+  --radius: 16px;
+  --title-font: var(--font-modern);
+}
+
+/* 3. Compact Briefing (极简情报台 · 青碧 Teal，高信息密度与 8px 工业风圆角) */
+:root[data-skin="compact"][data-mode="light"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-alt: #F6F8FA;
+  --border: #E5E7EB;
+  --rule: #E5E7EB;
+  --text: #111827;
+  --muted: #6B7280;
+  --accent: #0D9488;
+  --accent-bg: #E6F7F5;
+  --accent-text: #0F766E;
+  --secondary: #D97706;
+  --secondary-bg: #FEF3C7;
+  --radius: 8px;
+  --title-font: var(--font-modern);
+}
+:root[data-skin="compact"][data-mode="dark"] {
+  --bg: #0D0F12;
+  --surface: #13161B;
+  --surface-alt: #1B1F27;
+  --border: #242933;
+  --rule: #242933;
+  --text: #ECEFF4;
+  --muted: #8A93A2;
+  --accent: #2DD4BF;
+  --accent-bg: #102C2A;
+  --accent-text: #5EEAD4;
+  --secondary: #F59E0B;
+  --secondary-bg: #2E220D;
+  --radius: 8px;
+  --title-font: var(--font-modern);
+}
+
+/* 基础重置与全局排版 */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-modern);
+  font-size: 15px;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.22s ease, color 0.22s ease;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* 报刊皮肤专属微颗粒印刷纸纹（通过 8×8px 极低透明度径向点阵模拟纸媒质感） */
+:root[data-skin="editorial"][data-mode="light"] body {
+  background:
+    radial-gradient(rgba(18, 78, 150, 0.045) 0.6px, transparent 0.6px) 0 0 / 8px 8px,
+    var(--bg);
+}
+:root[data-skin="editorial"][data-mode="dark"] body {
+  background:
+    radial-gradient(rgba(237, 243, 252, 0.035) 0.6px, transparent 0.6px) 0 0 / 8px 8px,
+    var(--bg);
+}
+
+/* View Transitions API 过渡动效与关键帧 */
+
+/* 皮肤切换期间声明具名共享元素：主题切换器与头条封面图自动执行位置/尺寸补间 */
+html[data-vt="skin"] .vt-switcher {
+  view-transition-name: skin-switcher;
+}
+html[data-vt="skin"] .vt-hero-cover {
+  view-transition-name: hero-cover;
+}
+
+/* 皮肤切换根视图快照：旧视图微缩淡出，新视图轻落淡入 */
+html[data-vt="skin"]::view-transition-old(root) {
+  animation: vt-skin-out 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html[data-vt="skin"]::view-transition-new(root) {
+  animation: vt-skin-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html[data-vt="skin"]::view-transition-group(skin-switcher),
+html[data-vt="skin"]::view-transition-group(hero-cover) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* 保证头条封面在跨皮肤纵横比变化时按 cover 裁切，避免图片拉伸变形 */
+html[data-vt="skin"]::view-transition-old(hero-cover),
+html[data-vt="skin"]::view-transition-new(hero-cover) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+@keyframes vt-skin-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.992); }
+}
+@keyframes vt-skin-in {
+  from { opacity: 0; transform: scale(1.005); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 明暗模式切换：关闭浏览器默认交叉淡入，将新视图置顶并交由 api.js 驱动圆形 clip-path 扩张 */
+html[data-vt="mode"]::view-transition-old(root),
+html[data-vt="mode"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-vt="mode"]::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* 列表卡片级联入场微动效关键帧（供首页三套视图共用） */
+@keyframes cqu-settle {
+  from { opacity: 0.45; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 无障碍降级：遵循系统“减弱动态效果”偏好 */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* 焦点可访问性与路由页面过渡 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.page-fade-enter-active,
+.page-fade-leave-active {
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.page-fade-enter-from,
+.page-fade-leave-to {
+  opacity: 0;
+  transform: translateY(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-fade-enter-active, .page-fade-leave-active { transition: none; }
+}
+
+/* 基础语义元素与排版辅助类 */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* 全文检索命中词高亮标记（配合后端高亮 HTML 片段渲染） */
+mark {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+/* 等宽数字与日期对齐（tabular-nums 保证表格与列表列宽齐整） */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.title-font {
+  font-family: var(--title-font);
+  font-feature-settings: "kern" 1;
+}
+
+/* 共享主题切换器（StyleSwitcher） */
+.skin-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.skin-switcher button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 7px;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.skin-switcher button:hover:not(.active) {
+  color: var(--text);
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.skin-switcher button.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+/* 报刊风格克制覆写：弱化顶栏切换器高亮背景，突出报头版面的视觉重心 */
+:root[data-skin="editorial"] .skin-switcher button.active {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), inset 0 0 0 1px var(--border);
+}
+
+.skin-switcher .sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+/* 通用按钮、徽标胶囊与健康状态色 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-secondary {
+  background: var(--accent-bg);
+  border-color: transparent;
+  color: var(--accent-text);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.pill-secondary {
+  background: var(--secondary-bg);
+  color: var(--secondary);
+}
+
+.pill-muted {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* 采集源运行状态与合规提示语义色 */
+.status-ok { color: #059669; }
+.status-warn { color: #D97706; }
+.status-err { color: #DC2626; }
+
+/* 净化正文通用排版容器（.article-prose） */
+.article-prose {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--text);
+  word-break: break-word;
+}
+.article-prose p {
+  margin: 0 0 14px;
+  text-indent: 0;
+}
+.article-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  margin: 12px auto;
+  display: block;
+  border: 1px solid var(--border);
+}
+.article-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.article-prose h2, .article-prose h3, .article-prose h4 {
+  font-family: var(--title-font);
+  margin: 18px 0 10px;
+}
+
+/* 侧边抽屉遮罩与面板 */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 24, 0.52);
+  backdrop-filter: blur(3px);
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer-panel {
+  width: min(760px, 100vw);
+  height: 100vh;
+  background: var(--surface);
+  color: var(--text);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 24px 28px;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+  .drawer-panel {
+    padding: 16px;
+  }
+}

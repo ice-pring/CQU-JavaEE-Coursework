@@ -1,0 +1,46 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+hide empty members
+interface StateStore {
+  + load() : Optional<BankState>
+  + save(state) : void
+}
+class FileStateStore {
+  - lock : FileLock
+  + load() : Optional<BankState>
+  + save(state) : void
+}
+class InMemoryStateStore
+interface WithdrawalPolicy {
+  + validate(...) : void
+  + dailyLimit() : Money
+}
+class StandardWithdrawalPolicy
+interface PinHasher {
+  + hash(pin) : Credential
+  + verify(pin, credential) : boolean
+}
+class Pbkdf2PinHasher
+class BankDatabase
+StateStore <|.. FileStateStore
+StateStore <|.. InMemoryStateStore
+WithdrawalPolicy <|.. StandardWithdrawalPolicy
+PinHasher <|.. Pbkdf2PinHasher
+BankDatabase --> StateStore : 构造器注入
+BankDatabase --> WithdrawalPolicy : 构造器注入
+BankDatabase --> PinHasher : 构造器注入
+
+@enduml

@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+start
+:取得存款金额与信封模拟值;
+if (金额为 0 或未收信封?) then (是)
+  :取消交易，不记账;
+  stop
+else (否)
+endif
+:校验金额大于 0 且不超过 20000 元;
+note right: 不合法时拒绝交易
+:工作副本增加总余额、待审核项和流水;
+:保存工作副本;
+if (保存成功?) then (是)
+  :发布状态，显示待审核凭条;
+  :可用余额不变，等待后台审核;
+else (否)
+  :丢弃副本，所有账户数据不变;
+endif
+stop
+
+@enduml

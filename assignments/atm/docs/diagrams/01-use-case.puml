@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName 宋体
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #304D68
+skinparam classBackgroundColor #F1F6FB
+skinparam classBorderColor #304D68
+skinparam activityBackgroundColor #EDF4FA
+skinparam activityBorderColor #304D68
+skinparam sequenceParticipantBackgroundColor #EDF4FA
+skinparam sequenceParticipantBorderColor #304D68
+skinparam roundcorner 8
+left to right direction
+actor "客户" as Customer
+actor "后台操作员" as Admin
+rectangle "单机 ATM 教学系统" {
+  usecase "账户认证" as Auth
+  usecase "查询余额" as Balance
+  usecase "现金取款" as Withdraw
+  usecase "信封存款" as Deposit
+  usecase "账户转账" as Transfer
+  usecase "查询流水" as History
+  usecase "修改密码" as Pin
+  usecase "退卡" as Logout
+  usecase "后台认证" as AdminAuth
+  usecase "审核待入账存款" as Settle
+}
+Customer --> Auth
+Customer --> Balance
+Customer --> Withdraw
+Customer --> Deposit
+Customer --> Transfer
+Customer --> History
+Customer --> Pin
+Customer --> Logout
+Admin --> AdminAuth
+Admin --> Settle
+note bottom of Auth : 客户业务以有效会话为前置条件\n不把每次操作重新登录画成 include
+note bottom of Settle : 独立后台令牌\n与客户登录身份分开
+
+@enduml

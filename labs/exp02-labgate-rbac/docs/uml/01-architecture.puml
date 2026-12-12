@@ -1,0 +1,45 @@
+@startuml
+!include theme.puml
+title LabGate 分层架构
+top to bottom direction
+package "前台交互" #EAF4FB {
+  [CommandLoop] as cli
+  [CliCommand 与 ConsoleView] as ui
+  cli --> ui
+}
+package "应用用例" #EDF7F1 {
+  [SecurityService] as security
+  [LabService] as business
+  [JobService] as jobs
+}
+package "授权与事务" #FFF4DF {
+  [AccessGateway] as gateway
+  [AuthorizedActionProxy] as proxy
+  [AuthorizationEngine] as engine
+  [PolicyState] as policy
+  gateway --> proxy
+  proxy --> engine
+  engine --> policy
+}
+package "后台执行" #F3EFFB {
+  [有界 ThreadPoolExecutor] as executor
+  [BackgroundTask] as task
+  [EventBus 与 NotificationInbox] as events
+  executor --> task
+  task --> events
+}
+database "H2 文件数据库\n参数绑定与事务" as db #EAF2F8
+folder "运行日志与导出文件" as files #F8F3E9
+ui --> security
+ui --> business
+ui --> jobs
+security --> gateway
+business --> gateway
+jobs --> gateway
+jobs --> executor
+gateway --> db
+policy ..> db : 事务内加载
+task --> db : 检查点与发布
+task --> files : 临时文件与补偿
+events ..> cli : 菜单边界取通知
+@enduml

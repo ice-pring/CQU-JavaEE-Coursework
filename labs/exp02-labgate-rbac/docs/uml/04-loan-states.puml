@@ -1,0 +1,25 @@
+@startuml
+!include theme.puml
+title 设备借用状态迁移
+top to bottom direction
+state "待审批\nSUBMITTED" as submitted #EAF2FB
+state "待领用\nAPPROVED" as approved #FFF0D5
+state "借用中\nBORROWED" as borrowed #E8F5F0
+state "已归还\nRETURNED" as returned #DFF1E5
+state "已驳回\nREJECTED" as rejected #F7E8EC
+state "已取消\nCANCELLED" as cancelled #EEF0F3
+[*] --> submitted : 提交申请
+submitted --> approved : 批准并预留设备
+submitted -left-> rejected : 驳回
+submitted --> cancelled : 本人取消
+approved --> borrowed : 管理员确认领用
+approved --> cancelled : 本人取消并释放预留
+borrowed --> returned : 管理员确认归还并释放库存
+returned --> [*]
+rejected --> [*]
+cancelled --> [*]
+note right of approved
+批准、库存预留及审计同事务。
+禁止审批本人申请。
+end note
+@enduml

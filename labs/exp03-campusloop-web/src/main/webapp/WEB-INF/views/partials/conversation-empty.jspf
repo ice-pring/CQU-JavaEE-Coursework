@@ -1,0 +1,5 @@
+<%@ page pageEncoding="UTF-8" %>
+          <div class="conversation-empty"><span class="conversation-welcome-icon"><u:icon name="forum"/></span>
+            <h2>每件好物，都可以先聊聊。</h2>
+            <p>选择左侧会话，或从商品详情联系卖家。</p><a class="button tonal" href="${base}/market">去发现好物<u:icon name="arrow_forward"/></a>
+          </div>

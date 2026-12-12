@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a39">
+  <title>重大脉动 — 视觉概念稿</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111a39;
+      --paper: #eeece4;
+      --acid: #e7fa62;
+      --red: #ff5b43;
+      --blue: #2449db;
+      --line: rgba(17, 26, 57, .22);
+      --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --sans: "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: var(--paper); }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(rgba(17, 26, 57, .09) .55px, transparent .55px) 0 0 / 5px 5px,
+        var(--paper);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a { color: inherit; font: inherit; }
+    a { text-decoration: none; }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 62px;
+      padding: 0 5.2vw;
+      color: var(--paper);
+      background: var(--ink);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+    .brand-mark {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      color: var(--ink);
+      background: var(--acid);
+      border-radius: 50%;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+    .edition { opacity: .7; }
+    .live { display: flex; align-items: center; gap: 8px; color: var(--acid); }
+    .live i { width: 7px; height: 7px; background: var(--acid); border-radius: 50%; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: min(700px, calc(100svh - 62px));
+      grid-template-columns: minmax(0, 1.05fr) minmax(380px, .95fr);
+      overflow: hidden;
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 7vh 0 8vh 10vw;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 25px;
+      color: var(--acid);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+    .eyebrow::before { width: 34px; height: 2px; content: ""; background: var(--red); }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(74px, 10.2vw, 154px);
+      font-weight: 900;
+      letter-spacing: -.03em;
+      line-height: .96;
+    }
+
+    h1 span { display: block; }
+    h1 .outline { color: var(--acid); }
+
+    .hero-deck {
+      max-width: 430px;
+      margin: 28px 0 0 5px;
+      color: rgba(238, 236, 228, .7);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      width: fit-content;
+      margin: 32px 0 0 5px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--acid);
+      color: var(--acid);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+    .hero-link b { font-size: 19px; font-weight: 400; transition: transform .2s ease; }
+    .hero-link:hover b { transform: translateX(5px); }
+
+    .art {
+      position: relative;
+      min-height: 590px;
+      overflow: hidden;
+      background: var(--blue);
+      clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%, 0 19%);
+    }
+
+    .art::before {
+      position: absolute;
+      inset: -18%;
+      content: "";
+      background: repeating-radial-gradient(ellipse at 60% 48%, transparent 0 28px, rgba(238,236,228,.22) 29px 30px, transparent 31px 45px);
+      transform: rotate(-24deg) scale(1.05);
+    }
+
+    .sun {
+      position: absolute;
+      top: 14%;
+      right: 12%;
+      width: min(29vw, 370px);
+      aspect-ratio: 1;
+      background: var(--acid);
+      border-radius: 50%;
+      mix-blend-mode: screen;
+      opacity: .95;
+    }
+
+    .sun::after {
+      position: absolute;
+      inset: 12%;
+      content: "";
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+    }
+
+    .pulse-word {
+      position: absolute;
+      top: 23%;
+      left: 13%;
+      z-index: 1;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: clamp(230px, 28vw, 400px);
+      font-weight: 900;
+      letter-spacing: -.08em;
+      line-height: 1;
+      writing-mode: horizontal-tb;
+      text-shadow: 12px 12px 0 var(--red);
+      transform: rotate(-8deg);
+    }
+
+    .pulse-line {
+      position: absolute;
+      right: 0;
+      bottom: 17%;
+      left: 0;
+      z-index: 2;
+      width: 100%;
+      overflow: visible;
+    }
+    .pulse-line path {
+      fill: none;
+      stroke: var(--paper);
+      stroke-width: 3;
+      stroke-dasharray: 9 10;
+      animation: march 17s linear infinite;
+    }
+    @keyframes march { to { stroke-dashoffset: -190; } }
+
+    .art-note {
+      position: absolute;
+      right: 7%;
+      bottom: 5%;
+      z-index: 3;
+      color: var(--paper);
+      font-size: 10px;
+      letter-spacing: .18em;
+      writing-mode: vertical-rl;
+    }
+
+    .hero-index {
+      position: absolute;
+      right: 5.2vw;
+      bottom: 26px;
+      z-index: 3;
+      color: rgba(238,236,228,.65);
+      font-size: 10px;
+      letter-spacing: .12em;
+    }
+
+    .ticker {
+      display: flex;
+      align-items: center;
+      min-height: 43px;
+      overflow: hidden;
+      color: var(--ink);
+      background: var(--acid);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .ticker-label {
+      align-self: stretch;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      padding: 0 20px;
+      color: var(--paper);
+      background: var(--red);
+    }
+    .ticker-track { padding-left: 24px; }
+    .ticker-track span { padding: 0 15px; }
+    .ticker-track i { color: var(--red); font-style: normal; }
+
+    .front-page {
+      display: grid;
+      grid-template-columns: 1fr 2.3fr 1fr;
+      gap: 0;
+      padding: 78px 10vw 96px;
+    }
+    .section-label {
+      padding: 7px 0;
+      border-top: 2px solid var(--ink);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+    .lead-story { padding: 0 6vw 0 0; }
+    .lead-story h2 {
+      max-width: 760px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(35px, 5vw, 68px);
+      letter-spacing: -.065em;
+      line-height: 1.2;
+    }
+    .lead-story p {
+      max-width: 520px;
+      margin: 20px 0;
+      color: #56596a;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+    .story-meta {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      color: #656779;
+      font-size: 10px;
+      letter-spacing: .08em;
+    }
+    .story-meta strong { color: var(--red); }
+    .side-stories { padding-left: 24px; border-left: 1px solid var(--line); }
+    .side-stories article { padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .side-stories small { color: var(--blue); font-size: 10px; font-weight: 800; }
+    .side-stories h3 { margin: 8px 0 0; font-family: var(--serif); font-size: 17px; line-height: 1.55; }
+    .numbers { padding-left: 22px; border-left: 1px solid var(--line); }
+    .numbers .section-label { margin-bottom: 20px; }
+    .number { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .number b { display: block; color: var(--blue); font-family: var(--serif); font-size: 36px; line-height: 1; }
+    .number span { display: block; margin-top: 8px; color: #656779; font-size: 10px; }
+
+    .bottom-note {
+      display: flex;
+      justify-content: space-between;
+      padding: 18px 5.2vw;
+      color: var(--paper);
+      background: var(--ink);
+      font-size: 10px;
+      letter-spacing: .12em;
+    }
+
+    @media (max-width: 800px) {
+      .masthead { min-height: 54px; padding: 0 20px; }
+      .edition { display: none; }
+      .hero { min-height: auto; grid-template-columns: 1fr; }
+      .hero-copy { min-height: 470px; padding: 65px 26px 54px; }
+      h1 { font-size: clamp(74px, 20vw, 130px); }
+      .hero-deck { max-width: 330px; }
+      .art { position: absolute; inset: auto 0 0 auto; width: 49%; min-height: 260px; opacity: .32; clip-path: polygon(26% 0,100% 0,100% 100%,0 100%); }
+      .sun { top: 9%; right: 3%; width: 65%; }
+      .pulse-word { top: 12%; left: 0; font-size: 180px; }
+      .pulse-line { bottom: 22%; }
+      .hero-index { right: 20px; bottom: 15px; font-size: 8px; }
+      .front-page { grid-template-columns: 1fr 1fr; padding: 48px 24px 60px; }
+      .lead-story { grid-column: 1 / -1; padding: 0 0 35px; }
+      .side-stories { padding-left: 0; padding-right: 18px; border-left: 0; }
+      .numbers { padding-left: 18px; }
+      .lead-story h2 { font-size: 42px; }
+      .bottom-note { padding: 16px 20px; font-size: 8px; }
+    }
+
+    @media (max-width: 430px) {
+      .hero-copy { min-height: 490px; }
+      .eyebrow { font-size: 9px; }
+      .hero-deck { max-width: 260px; font-size: 12px; }
+      .hero-link { font-size: 10px; }
+      .art { width: 43%; min-height: 210px; }
+      .pulse-word { font-size: 138px; }
+      .front-page { grid-template-columns: 1fr; }
+      .side-stories { padding: 22px 0 0; border-top: 1px solid var(--line); }
+      .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 0 15px; padding: 25px 0 0; border-left: 0; }
+      .numbers .section-label { grid-column: 1 / -1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="#" aria-label="重大脉动首页">
+      <span class="brand-mark">脉</span>
+      <span>CQU PULSE</span>
+    </a>
+    <span class="edition">校园现场 · 第 028 期 · 2026.11.28</span>
+    <span class="live"><i></i> CAMPUS, IN MOTION</span>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-copy">
+        <div class="eyebrow">重庆大学 · 校园正在发生</div>
+        <h1 id="main-title"><span>重大</span><span class="outline">脉动</span></h1>
+        <p class="hero-deck">把分散在校园各处的消息，带到同一张版面上。今天的重大，有 65 条新近资讯，13 条多源报道。</p>
+        <a class="hero-link" href="#today">向下，进入今日现场 <b>↘</b></a>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="pulse-word">28</div>
+        <svg class="pulse-line" viewBox="0 0 800 150" preserveAspectRatio="none">
+          <path d="M0 85 H130 L165 84 L190 45 L222 125 L260 16 L303 118 L340 82 H475 L505 81 L530 52 L559 110 L590 32 L620 86 H800"/>
+        </svg>
+        <span class="art-note">A CAMPUS IN MOTION / 2026</span>
+      </div>
+      <div class="hero-index">重庆大学校内资讯 · 01 / 05</div>
+    </section>
+
+    <div class="ticker" aria-label="今日校园快讯">
+      <span class="ticker-label">正在发生</span>
+      <div class="ticker-track">学术预告 <i>✳</i><span>校园生活</span><i>✳</i><span>科研动态</span><i>✳</i><span>综合新闻</span><i>✳</i><span>多源报道 · 13</span><i>✳</i><span>学术预告</span><i>✳</i><span>校园生活</span><i>✳</i><span>科研动态</span></div>
+    </div>
+
+    <section class="front-page" id="today" aria-label="今日头版">
+      <div class="lead-story">
+        <div class="section-label">01 / 今日头条</div>
+        <div class="story-meta"><strong>综合新闻</strong><span>2026.11.25</span><span>重大新闻网</span></div>
+        <h2>重庆大学主办期刊 JAI 入选 ESCI 数据库</h2>
+        <p>Journal of Automation and Intelligence 正式被科睿唯安旗下 Web of Science 核心合集收录。来自校园的研究与成果，正在走向更广阔的学术现场。</p>
+        <div class="story-meta"><span>头版报道</span><span>阅读约 3 分钟</span><span>↗</span></div>
+      </div>
+      <div class="side-stories">
+        <div class="section-label">02 / 校园侧记</div>
+        <article>
+          <small>学校发展 · 11.25</small>
+          <h3>中国共产党重庆大学第十四届委员会召开第十次全体（扩大）会议</h3>
+        </article>
+        <article>
+          <small>教学科研 · 11.24</small>
+          <h3>重庆大学启动人工智能时代本科教育教学变革领航项目</h3>
+        </article>
+        <article>
+          <small>学术预告 · 11.23</small>
+          <h3>荷兰莱顿大学 Arnold Tukker 教授学术讲座</h3>
+        </article>
+      </div>
+      <aside class="numbers" aria-label="今日数据">
+        <div class="section-label">03 / 今日切面</div>
+        <div class="number"><b>65</b><span>篇校园资讯</span></div>
+        <div class="number"><b>13</b><span>条多源报道</span></div>
+        <div class="number"><b>08</b><span>个公开频道</span></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="bottom-note">
+    <span>CQU PULSE · 重庆大学校园资讯</span>
+    <span>一所大学，正在发生</span>
+  </footer>
+</body>
+</html>
